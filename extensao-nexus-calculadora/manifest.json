@@ -1,0 +1,66 @@
+{
+  "manifest_version": 3,
+  "name": "Nexus · Calculadora MELI",
+  "short_name": "Nexus Calc",
+  "version": "0.2.1",
+  "description": "Calcule repasse, lucro e margem de qualquer anúncio do Mercado Livre e compare com os seus SKUs do Nexus.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "Nexus · Calculadora MELI",
+    "default_popup": "calc.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png"
+    }
+  },
+  "options_page": "options.html",
+  "background": {
+    "service_worker": "background.js"
+  },
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://*.mercadolivre.com.br/*",
+    "https://api.mercadolibre.com/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://localhost/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.mercadolivre.com.br/*",
+        "https://produto.mercadolivre.com.br/*"
+      ],
+      "js": [
+        "fees.js",
+        "nexus.js",
+        "market.js",
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "calc.html",
+        "calc.js",
+        "calc.css",
+        "nexus.js",
+        "fees.js",
+        "icons/*"
+      ],
+      "matches": [
+        "https://*.mercadolivre.com.br/*"
+      ]
+    }
+  ]
+}

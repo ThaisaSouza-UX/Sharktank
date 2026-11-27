@@ -1,0 +1,1467 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nexus · Rentabilidade e reprecificação (demo Beto)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#2904CD; --primary-dark:#1F0399; --primary-soft:#EEEBFD; --primary-line:#CFC6F7;
+  --navy:#24108F; --text:#1B1B1F; --muted:#77777E; --line:#E7E7EC; --bg:#FAFAFA; --card:#FFFFFF;
+  --red:#D92D32; --red-soft:#FDECEC; --orange:#C46A00; --orange-soft:#FEF2E0; --orange-dot:#F08C00;
+  --blue:#3E63DD; --blue-soft:#EEF2FD; --green:#06845B; --green-soft:#E6F6EF; --teal:#13929F;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:'Poppins',system-ui,sans-serif;font-size:14px}
+button,input,select{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--primary)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* top bar */
+.top{position:sticky;top:0;z-index:30;height:56px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 16px;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.top .l,.top .r{display:flex;align-items:center;gap:8px}
+.ib{width:40px;height:40px;border:0;background:transparent;border-radius:10px;display:inline-flex;align-items:center;justify-content:center}
+.ib:hover{background:#F2F2F5}
+.pill-demo{font-size:12px;font-weight:600;color:#C2410C;border:1px solid #F7B98B;background:#FFF8F2;border-radius:20px;padding:6px 14px;display:flex;align-items:center;gap:6px}
+.pill-demo i{width:6px;height:6px;border-radius:3px;background:#EA580C;display:block}
+.pill-coins{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:22px;padding:4px 10px 4px 6px;font-weight:600;font-size:15px}
+.coin{width:22px;height:22px;border-radius:11px;display:inline-block}
+.bell{position:relative;width:40px;height:40px;border-radius:20px;border:1px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center}
+.bell::after{content:"";position:absolute;top:2px;right:4px;width:8px;height:8px;border-radius:4px;background:#7C4DFF}
+.avatar{width:40px;height:40px;border-radius:20px;background:#E4E1FB;color:var(--primary);font-weight:600;display:flex;align-items:center;justify-content:center;position:relative}
+.avatar::after{content:"";position:absolute;top:0;right:0;width:9px;height:9px;border-radius:5px;background:#7C4DFF;border:2px solid #fff}
+/* menu lateral fixo */
+body{padding-left:248px;transition:padding-left .2s}
+body.nav-collapsed{padding-left:72px}
+.nav-back{position:fixed;inset:0;background:rgba(20,20,30,.28);z-index:40;display:none}
+.nav{position:fixed;top:0;left:0;bottom:0;width:248px;background:#fff;z-index:41;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:14px 12px;overflow-y:auto;overflow-x:hidden;transition:width .2s,transform .25s}
+body.nav-collapsed .nav{width:72px}
+.brand{display:flex;align-items:center;gap:10px;height:42px;padding:0 8px;margin-bottom:14px;font-weight:700;color:var(--primary);font-size:17px;white-space:nowrap}
+.brand .mk{width:30px;height:30px;border-radius:9px;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.nav a{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;text-decoration:none;color:#2A2A30;font-size:14px;border:1px solid transparent;white-space:nowrap;margin-bottom:2px}
+.nav a svg{flex-shrink:0}
+.nav a:hover{background:#F6F6F8}
+.nav a.on{background:#F6F6F6;border-color:#DCDCDC;font-weight:500}
+.nav .sec{font-size:11px;letter-spacing:.12em;color:#9A9AA2;padding:16px 12px 6px;white-space:nowrap}
+.nav .sub{margin-left:12px;border-left:2px solid #EFEFF2;padding-left:6px}
+.nav .grow{flex:1;min-height:16px}
+.nav .div{border-top:1px solid var(--line);margin:10px 4px}
+body.nav-collapsed .nav .lbl, body.nav-collapsed .nav .sec span{display:none}
+body.nav-collapsed .nav .sec{padding:10px 0 6px;text-align:center}
+body.nav-collapsed .nav .sec::before{content:"";display:block;border-top:1px solid var(--line);margin:0 10px}
+body.nav-collapsed .nav .sub{margin-left:0;border-left:0;padding-left:0}
+body.nav-collapsed .nav a{justify-content:center;padding:10px 0}
+@media (max-width:900px){
+  body,body.nav-collapsed{padding-left:0}
+  .nav,body.nav-collapsed .nav{width:248px;transform:translateX(-100%)}
+  body.nav-open .nav{transform:none}
+  body.nav-open .nav-back{display:block}
+  body.nav-collapsed .nav .lbl,body.nav-collapsed .nav .sec span{display:inline}
+}
+/* layout */
+main{max-width:1320px;margin:0 auto;padding:24px 24px 120px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 1px 3px rgba(17,17,26,.05)}
+.pagehead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}
+.ph-l{display:flex;align-items:center;gap:14px}
+.ph-ico{width:44px;height:44px;border-radius:12px;background:#F1F0FB;border:1px solid #E6E3F8;display:flex;align-items:center;justify-content:center;color:var(--primary)}
+.ph-l h1{margin:0;font-size:17px;font-weight:600}
+.ph-l p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;padding:10px 16px;font-weight:500;border:1px solid var(--line);background:#fff;white-space:nowrap;min-height:42px}
+.btn:hover{border-color:#CFCFD6}
+.btn.pri{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:600}
+.btn.pri:hover{background:var(--primary-dark)}
+.btn.pri[disabled]{background:#B8B0EA;border-color:#B8B0EA;cursor:not-allowed}
+.btn.ghost{border-color:var(--primary-line);color:var(--primary);font-weight:600}
+.btn.sm{min-height:34px;padding:6px 12px;font-size:13px}
+.circ{width:42px;height:42px;border-radius:21px;border:1px solid var(--primary-line);background:#F4F2FE;color:var(--primary);display:inline-flex;align-items:center;justify-content:center}
+.chip{display:inline-flex;align-items:center;gap:8px;border:1px solid #D7D7DE;background:#fff;border-radius:20px;padding:6px 14px;font-size:13px;color:#3A3A42}
+.chip b{font-weight:500;color:var(--primary);font-size:12px}
+.chip.on{border-color:var(--primary);background:var(--primary-soft);color:var(--primary)}
+.tag{display:inline-flex;align-items:center;font-size:11px;font-weight:500;border-radius:20px;padding:2px 8px;border:1px solid #D7D7DE;color:#55555C;background:#F7F7F9}
+.tag.cat{border-color:#9ED9BF;color:#06845B;background:#ECF8F2}
+.curve{width:20px;height:20px;border-radius:10px;border:1px solid var(--primary-line);color:var(--primary);font-size:11px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;background:#fff}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;border-radius:20px;padding:4px 10px;white-space:nowrap}
+.b-red{color:var(--red);background:var(--red-soft)} .b-orange{color:var(--orange);background:var(--orange-soft)}
+.b-blue{color:var(--blue);background:var(--blue-soft)} .b-green{color:var(--green);background:var(--green-soft)}
+.b-gray{color:#55555C;background:#F0F0F4}
+.t-red{color:var(--red)} .t-orange{color:var(--orange)} .t-blue{color:var(--blue)} .t-green{color:var(--green)} .t-muted{color:var(--muted)} .t-pri{color:var(--primary)}
+/* farol */
+.farol{padding:18px 20px}
+.farol-h{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.farol-h h2{margin:0;font-size:16px;font-weight:600;display:flex;align-items:center;gap:10px}
+.dot{width:10px;height:10px;border-radius:5px;display:inline-block}
+.farol-body{display:grid;grid-template-columns:240px 1fr;gap:24px;align-items:center;margin-top:10px}
+.lights{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.light{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+.light .in{padding:12px 14px}
+.light p{margin:0}
+.light .n{font-size:26px;font-weight:600;margin-top:4px}
+.light .n small{font-size:13px;color:var(--muted);font-weight:400}
+.light .rule{font-size:12px;color:var(--muted)}
+.light .go{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #EFEFF3;padding:9px 14px;font-size:13px;width:100%;background:transparent;border-left:0;border-right:0;border-bottom:0;text-align:left}
+.light.red{border-color:#F2B8BA;background:#FFF8F8} .light.red .go{color:var(--red)}
+.light.orange .go{color:var(--orange)} .light.blue .go{color:var(--blue)} .light.green .go{color:var(--green)}
+.alert{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;border:1px solid #F2B8BA;background:#FFF5F5;border-radius:12px;padding:12px 16px}
+.alert p{margin:0;color:#8F1D21;font-size:13px}
+.alert strong{color:var(--red)}
+/* kpis */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:18px}
+.kpi{padding:16px 18px;border-left:3px solid #B9C6F5}
+.kpi .lab{font-size:13px;color:#55555C;display:flex;justify-content:space-between}
+.kpi .val{font-size:22px;font-weight:600;margin-top:6px}
+.kpi .sub{font-size:12px;margin-top:4px}
+/* table */
+.tbl-card{margin-top:18px;padding:18px 0 0}
+.tbl-top{padding:0 18px 14px;border-bottom:1px solid #EFEFF3}
+.tbl-top .lab{font-size:13px;color:var(--muted);margin:0 0 8px}
+.tbl-top .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.tblwrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{font-weight:500;color:#3A3A42;text-align:left;padding:14px 14px;background:#fff;border-bottom:1px solid var(--line);white-space:nowrap;font-size:13px}
+td{padding:12px 14px;border-bottom:1px solid #F0F0F3;vertical-align:middle}
+tr.click{cursor:pointer}
+tr.click:hover td{background:#FBFAFF}
+tr.sel td{background:#F6F4FF}
+th.mkt,td.mkt{background:#F8F7FE}
+th.mkt{color:var(--primary);border-top:2px solid var(--primary)}
+.prod{display:flex;gap:12px;align-items:center;min-width:280px}
+.thumb{width:46px;height:46px;border-radius:10px;background:#E9EBFB;display:flex;align-items:center;justify-content:center;color:var(--primary);flex-shrink:0}
+.prod .nm{font-weight:600;font-size:14px;margin:3px 0 1px}
+.prod .meta{font-size:12px;color:var(--muted)}
+.statusic{display:flex;gap:6px;color:#2BA27A}
+.statusic .off{color:#C9C9CF}
+.num{text-align:right;white-space:nowrap}
+.cb{width:18px;height:18px;accent-color:var(--primary);cursor:pointer}
+.bulkbar{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:25;background:#1B1B1F;color:#fff;border-radius:14px;padding:10px 12px 10px 18px;display:flex;align-items:center;gap:14px;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+.bulkbar .btn{min-height:36px}
+/* side panel */
+.sp-back{position:fixed;inset:56px 0 0 0;background:rgba(20,20,30,.22);z-index:34;opacity:0;pointer-events:none;transition:opacity .2s}
+.sp{position:fixed;top:56px;right:0;bottom:0;width:560px;max-width:100vw;background:#fff;z-index:35;transform:translateX(105%);transition:transform .28s ease, width .28s ease;display:flex;flex-direction:column;box-shadow:-16px 0 40px rgba(17,17,26,.14);border-top-left-radius:18px}
+body.sp-open .sp{transform:none}
+body.sp-open .sp-back{opacity:1;pointer-events:auto}
+.sp.resizing{transition:none}
+.sp-grip{position:absolute;left:-6px;top:0;bottom:0;width:12px;cursor:ew-resize;display:flex;align-items:center;justify-content:center}
+.sp-grip span{width:4px;height:44px;border-radius:2px;background:#D5D5DC}
+.sp-grip:hover span{background:var(--primary)}
+.sp-h{padding:18px 20px 0;display:flex;gap:14px;align-items:flex-start}
+.sp-h .t{flex:1;min-width:0}
+.sp-h h2{margin:4px 0 2px;font-size:17px;font-weight:600;line-height:1.3}
+.sp-tabs{display:flex;gap:4px;padding:14px 20px 0;border-bottom:1px solid var(--line)}
+.sp-tabs button{border:0;background:transparent;padding:10px 12px;font-weight:500;color:#55555C;border-bottom:2px solid transparent;margin-bottom:-1px}
+.sp-tabs button.on{color:var(--primary);border-bottom-color:var(--primary);font-weight:600}
+.sp-b{flex:1;overflow-y:auto;padding:18px 20px 24px}
+.sp-f{padding:14px 20px;border-top:1px solid var(--line);display:flex;gap:10px;background:#fff}
+.sp-f .btn{flex:1}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.mini{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.mini p{margin:0}
+.mini .l{font-size:12px;color:var(--muted)}
+.mini .v{font-size:16px;font-weight:600;margin-top:2px}
+.sec-t{font-size:14px;font-weight:600;margin:20px 0 10px}
+.wf-row{display:grid;grid-template-columns:150px 1fr 96px;gap:10px;align-items:center;font-size:13px;padding:5px 0}
+.wf-bar{height:10px;border-radius:5px;background:#EDEDF2;position:relative;overflow:hidden}
+.wf-bar span{position:absolute;top:0;bottom:0;left:0;border-radius:5px}
+.mbar{position:relative;height:46px}
+.mbar .track{position:absolute;left:0;right:0;top:19px;height:8px;border-radius:4px;background:#EDEDF2}
+.mbar .band{position:absolute;top:19px;height:8px;border-radius:4px;background:#C9D3F5}
+.mbar .mk{position:absolute;top:10px;width:4px;height:26px;border-radius:2px;margin-left:-2px}
+.mleg{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);gap:8px;flex-wrap:wrap}
+.note{font-size:12px;color:var(--muted);line-height:1.5;margin:8px 0 0}
+.sp.wide .sp-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.sp.wide .sp-cols > div > .sec-t:first-child{margin-top:0}
+/* weekly */
+.seg{display:inline-flex;gap:4px;background:#F0F0F4;border-radius:12px;padding:4px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;border-radius:9px;padding:8px 12px;font-size:13px;font-weight:500;color:#4A4A52}
+.seg button.on{background:#fff;color:var(--primary);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.chart{position:relative;height:220px;margin-top:10px}
+.chart .zero{position:absolute;left:40px;right:0;border-top:1px solid #C9C9D1}
+.chart .meta{position:absolute;left:40px;right:0;border-top:1.5px dashed var(--green)}
+.chart .metal{position:absolute;right:0;font-size:11px;color:var(--green);font-weight:600;background:#fff;padding:0 4px;transform:translateY(-50%)}
+.chart .yl{position:absolute;left:0;width:34px;text-align:right;font-size:11px;color:var(--muted);transform:translateY(-50%)}
+.chart .cols{position:absolute;left:48px;right:0;top:0;bottom:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.chart .col{position:relative;border:0;background:transparent;border-radius:10px;padding:0}
+.chart .col.a,.chart .col.b{background:#F4F2FE}
+.chart .col.b{outline:1.5px solid var(--primary)}
+.chart .col.a{outline:1.5px solid #A898F2}
+.chart .bar{position:absolute;left:24%;right:24%;border-radius:5px}
+.chart .bv{position:absolute;left:0;right:0;text-align:center;font-size:11px;font-weight:600}
+.xl{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-left:48px;margin-top:6px;text-align:center;font-size:11px;color:var(--muted)}
+.xl b{display:block;color:var(--text);font-weight:500;font-size:12px}
+.xl i{display:block;font-style:normal;color:#4A3A99;font-size:11px;margin-top:2px}
+.cmp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.cmp .mini .v{font-size:17px}
+.cmp .d{font-size:12px;font-weight:600;margin-top:2px}
+.wk td,.wk th{padding:9px 10px;font-size:13px}
+.sim{font-size:12px;color:var(--muted);border:1px dashed #D5D5DC;border-radius:10px;padding:7px 10px;margin:0 0 14px}
+/* calculator & tools */
+.crumb{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-bottom:14px}
+.crumb button{border:0;background:transparent;color:var(--primary);padding:0;font-weight:500}
+.calc{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px;align-items:start}
+.calc .card{padding:20px}
+.prefill{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--green);background:var(--green-soft);border-radius:10px;padding:8px 12px;margin:12px 0 16px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:13px;font-weight:500;color:#3A3A42}
+.inp{display:flex;align-items:center;border:1px solid #D7D7DE;border-radius:10px;background:#fff;overflow:hidden;min-height:44px}
+.inp:focus-within{border-color:var(--primary);box-shadow:0 0 0 3px #E4DEFC}
+.inp span{padding:0 10px;color:var(--muted);font-size:13px;background:#F7F7F9;align-self:stretch;display:flex;align-items:center}
+.inp input{border:0;outline:0;padding:10px 12px;width:100%;min-width:0;background:transparent;font-weight:500}
+.inp.ro{background:#F7F7F9}
+.inp.changed{border-color:#A898F2;background:#FBFAFF}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.range{width:100%;accent-color:var(--primary)}
+.result{background:linear-gradient(180deg,#F4F2FE,#fff);border:1px solid #DDD6FB}
+.big{font-size:38px;font-weight:700;color:var(--primary);margin:4px 0 0;letter-spacing:-.01em}
+.route{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.route span{font-size:12px;border:1px solid #DDD6FB;background:#fff;color:#2A1A8F;border-radius:8px;padding:6px 10px}
+.route span b{display:block;font-size:11px;color:var(--muted);font-weight:500}
+.warn{display:flex;gap:10px;border:1px solid #F5D3A3;background:#FFF8EC;color:#7A4300;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.5;margin-top:12px}
+/* lote */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.step{display:flex;align-items:center;gap:12px;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:#fff;text-align:left}
+.step .n{width:30px;height:30px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:13px;background:#F0F0F4;color:#6A6A72;flex-shrink:0}
+.step.on{border-color:var(--primary)}
+.step.on .n,.step.done .n{background:var(--primary);color:#fff}
+.step p{margin:0;font-size:14px;font-weight:600}
+.step small{font-size:12px;color:var(--muted)}
+.search{display:flex;align-items:center;gap:8px;border:1px solid #D7D7DE;border-radius:10px;padding:0 12px;background:#fff;min-height:42px;min-width:280px;flex:1;max-width:420px}
+.search:focus-within{border-color:var(--primary);box-shadow:0 0 0 3px #E4DEFC}
+.search input{border:0;outline:0;padding:10px 0;width:100%;background:transparent}
+.tool-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid #EFEFF3}
+.cell-inp{display:flex;align-items:center;border:1px solid #D7D7DE;border-radius:8px;overflow:hidden;width:112px;background:#fff;margin-left:auto}
+.cell-inp:focus-within{border-color:var(--primary);box-shadow:0 0 0 3px #E4DEFC}
+.cell-inp input{border:0;outline:0;width:100%;padding:7px 8px;text-align:right;font-weight:500;background:transparent}
+.cell-inp span{font-size:12px;color:var(--muted);padding:0 8px;background:#F7F7F9;align-self:stretch;display:flex;align-items:center}
+.stickyf{position:sticky;bottom:16px;z-index:5;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-top:16px;box-shadow:0 8px 24px rgba(17,17,26,.08)}
+.global{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;padding:16px 18px;border-bottom:1px solid #EFEFF3;background:#FCFCFE}
+.toggle{display:inline-flex;align-items:center;gap:10px;border:0;background:transparent;padding:6px 0;text-align:left}
+.toggle .tr{width:42px;height:24px;border-radius:12px;background:#D0D0D8;position:relative;transition:background .2s;flex-shrink:0}
+.toggle .tr::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:9px;background:#fff;transition:left .2s}
+.toggle[aria-pressed="true"] .tr{background:var(--primary)}
+.toggle[aria-pressed="true"] .tr::after{left:21px}
+.sumgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.sumgrid .card{padding:16px 18px}
+.sumgrid .l{font-size:12px;color:var(--muted);margin:0}
+.sumgrid .v{font-size:24px;font-weight:600;margin:4px 0 0}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+/* modal & toast */
+.modal-back{position:fixed;inset:0;background:rgba(20,20,30,.4);z-index:60;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{background:#fff;border-radius:16px;width:min(520px,100%);padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.2)}
+.modal h3{margin:0;font-size:17px}
+.drop{border:1.5px dashed var(--primary-line);background:#FBFAFF;border-radius:14px;padding:26px;text-align:center;margin:14px 0}
+.toast{position:fixed;left:50%;top:72px;transform:translateX(-50%);z-index:70;background:#1B1B1F;color:#fff;border-radius:12px;padding:12px 18px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.25);display:flex;gap:10px;align-items:center}
+/* ferramentas */
+.tools-bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin:6px 0 20px}
+.catbtn{border:1px solid #D7D7DE;background:#fff;border-radius:10px;padding:9px 14px;color:#55555C;font-size:13px}
+.catbtn.on{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:600}
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.tool{padding:14px;display:flex;flex-direction:column}
+.tool .hero{height:150px;border-radius:12px;display:flex;align-items:center;justify-content:center;position:relative}
+.tool .hero .ic{width:66px;height:66px;border-radius:16px;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.08)}
+.tool .fav{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:17px;background:#fff;border:0;display:flex;align-items:center;justify-content:center;color:#9A9AA2}
+.tool h3{margin:14px 6px 0;font-size:16px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tool p.d{margin:6px 6px 0;color:#6A6A72;font-size:13px;line-height:1.55;flex:1}
+.tool .ft{display:flex;justify-content:space-between;align-items:flex-end;margin:16px 6px 4px}
+.hot{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:#06845B;background:#ECF8F2;border-radius:8px;padding:4px 8px;white-space:nowrap}
+.free{font-weight:600;color:#06845B;font-size:14px}
+.fpop{position:absolute;top:calc(100% + 8px);left:0;z-index:20;width:min(560px,90vw);background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 40px rgba(17,17,26,.16);padding:16px}
+.fgrp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.fgrp h4{margin:0 0 8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#77777E;font-weight:600}
+.fgrp label{display:flex;align-items:center;gap:8px;font-size:13px;padding:5px 0;cursor:pointer}
+.fgrp label small{margin-left:auto;color:#9A9AA2}
+.achips{display:flex;flex-wrap:wrap;gap:8px;padding:0 18px 14px;align-items:center}
+.achip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--primary-line);background:var(--primary-soft);color:var(--primary);border-radius:20px;padding:4px 6px 4px 12px;font-size:12px;font-weight:500}
+.achip button{border:0;background:transparent;color:var(--primary);width:22px;height:22px;border-radius:11px;display:flex;align-items:center;justify-content:center;padding:0}
+.achip button:hover{background:#DCD5FB}
+.fbtn{position:relative}
+.fcount{background:var(--primary);color:#fff;border-radius:10px;font-size:11px;padding:1px 7px;font-weight:600}
+@media (max-width:900px){
+  .farol-body,.calc{grid-template-columns:1fr}
+  .lights,.kpis,.sumgrid,.cmp,.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .steps{grid-template-columns:1fr}
+  .tools,.fgrp{grid-template-columns:1fr}
+}
+/* lote · visual da Calculadora de Precificação do Nexus */
+.nx-bar{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin:-8px 0 18px;padding:10px 0;border-bottom:1px solid var(--line)}
+.nx-help{width:18px;height:18px;border-radius:9px;background:#9A9AA2;color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;margin-right:4px}
+.nx-b{display:inline-flex;align-items:center;justify-content:center;gap:7px;border-radius:8px;padding:8px 14px;font-size:13px;font-weight:600;border:1px solid transparent;background:transparent;color:#2A2A30;min-height:38px;white-space:nowrap}
+.nx-b.out{border-color:#DADAE0;background:#fff}
+.nx-b.out:hover{border-color:#C5C5CE}
+.nx-b.ghost{color:#3A3A42;font-weight:500}
+.nx-b.ghost:hover{background:#F2F2F5}
+.nx-b.pri{background:var(--primary);color:#fff}
+.nx-b.pri:hover{background:var(--primary-dark)}
+.nx-b.pri[disabled]{background:#A79BEA;cursor:not-allowed}
+.nx-b.sm{min-height:30px;padding:5px 10px;font-size:12px}
+.nx-b.wide{width:100%;min-height:44px}
+.nx-steps{display:flex;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+.nx-steps i{flex:1;min-width:24px;height:2px;background:#E2E2E8}
+.nx-st{display:inline-flex;align-items:center;gap:10px;border:0;background:transparent;font-size:14px;font-weight:600;color:#8A8A92;padding:4px 0}
+.nx-st .nx-n{width:26px;height:26px;border-radius:13px;background:#E8E8EE;color:#6A6A72;font-size:13px;display:inline-flex;align-items:center;justify-content:center}
+.nx-st.on{color:#1B1B1F}.nx-st.on .nx-n,.nx-st.done .nx-n{background:var(--primary);color:#fff}
+.nx-st.done{color:#3A3A42}
+.nx-st[disabled]{cursor:not-allowed}
+.nx-grid{display:grid;grid-template-columns:minmax(0,1fr) 364px;gap:24px;align-items:start}
+.nx-left{display:flex;flex-direction:column;gap:20px;min-width:0}
+.nx-right{position:sticky;top:76px;display:flex;flex-direction:column;gap:14px;background:#fff;border:1px solid #E4E4EA;border-radius:16px;padding:18px}
+.nx-card{background:#fff;border:1px solid #E4E4EA;border-radius:16px;padding:20px 20px 22px}
+.nx-title{display:flex;align-items:center;gap:10px;margin:0 0 6px;font-size:18px;font-weight:600;color:#1B1B1F}
+.nx-cnt{font-size:12px;font-weight:600;color:var(--primary);background:var(--primary-soft);border-radius:20px;padding:2px 10px;letter-spacing:0;text-transform:none}
+.nx-sec{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:#8A8A92;margin:18px 0 10px;padding-top:16px;border-top:1px solid #ECECF0;display:flex;align-items:center;gap:8px}
+.nx-sec.first{border-top:0;padding-top:0;margin-top:10px}
+.nx-lab{display:flex;align-items:center;gap:6px;font-size:12px;text-transform:uppercase;color:#2A2A30;margin:0 0 7px;letter-spacing:.02em}
+.nx-i{width:15px;height:15px;border-radius:8px;background:#6A6A72;color:#fff;font-size:10px;font-weight:700;font-style:italic;display:inline-flex;align-items:center;justify-content:center;font-family:Georgia,serif}
+.nx-in{display:flex;align-items:center;border:1px solid #D9D9E0;border-radius:10px;background:#fff;height:38px;padding:0 12px;gap:6px}
+.nx-in:focus-within{border-color:var(--primary);box-shadow:0 0 0 3px #E4DEFC}
+.nx-in input{border:0;outline:0;background:transparent;width:100%;min-width:0;font-size:13px;color:#1B1B1F}
+.nx-in input::placeholder{color:#A6A6AE}
+.nx-in .nx-suf,.nx-in .nx-pre{font-size:13px;color:#4A4A52}
+.nx-in.lock{background:#fff}
+.nx-in.lock input{color:#3A3A42}
+.nx-search{flex:1;min-width:240px;max-width:420px}
+.nx-g2{display:grid;grid-template-columns:1fr 1fr;gap:16px 16px}
+.nx-seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid #D9D9E0;border-radius:8px;overflow:hidden;background:#fff}
+.nx-seg button{border:0;background:transparent;height:32px;font-size:13px;color:#7A7A82;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.nx-seg button.on{background:var(--primary);color:#fff;font-weight:600}
+.nx-mini{display:inline-flex;border:1px solid #D9D9E0;border-radius:6px;overflow:hidden}
+.nx-mini button{border:0;background:#fff;font-size:11px;font-weight:600;color:#8A8A92;padding:3px 12px}
+.nx-mini button.on{background:var(--primary);color:#fff}
+.nx-help-t{font-size:12px;color:#8A8A92;line-height:1.55;margin:10px 0 0}
+.nx-slider{margin-top:18px}
+.nx-sh{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.nx-sh h3{margin:0;font-size:18px;font-weight:600;display:flex;align-items:center;gap:10px}
+.nx-pct{color:#3E63DD;font-weight:700}
+.nx-val{width:60px;height:34px;border:1px solid #D9D9E0;border-radius:8px;text-align:center;font-size:18px;font-weight:700;outline:0;-moz-appearance:textfield}
+.nx-val:focus{border-color:var(--primary)}
+.nx-sh b{font-size:18px}
+.nx-range{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:3px;margin:16px 0 6px;background:linear-gradient(90deg,var(--primary) var(--p),#E4E4EA var(--p))}
+.nx-range::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:8px;background:#fff;border:1.5px solid #3A3A42;cursor:pointer}
+.nx-range::-moz-range-thumb{width:16px;height:16px;border-radius:8px;background:#fff;border:1.5px solid #3A3A42;cursor:pointer}
+.nx-ticks{display:flex;justify-content:space-between;font-size:12px;color:#4A4A52}
+.nx-mkps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:12px}
+.nx-mkp{height:120px;border:1px solid #D9D9E0;border-radius:12px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-size:14px;font-weight:500;color:#1B1B1F}
+.nx-mkp.on{background:#FFF9C9;border-color:#F5DE33}
+.nx-logo{width:46px;height:46px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:16px}
+.nx-q{display:flex;gap:12px;margin-top:18px}
+.nx-qn{width:24px;height:24px;border-radius:12px;background:var(--primary);color:#fff;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.nx-qt{margin:1px 0 2px;font-size:14px;font-weight:600}
+.nx-qd{margin:0 0 10px;font-size:12px;color:#8A8A92}
+.nx-row{display:flex;align-items:center;gap:12px;width:100%;border:1px solid #E4E4EA;border-radius:12px;background:#fff;padding:12px 14px}
+.nx-row b{display:block;font-size:13px;font-weight:600}
+.nx-row small{display:block;font-size:12px;color:#8A8A92}
+.nx-ri{width:28px;height:28px;border-radius:8px;background:#F1F0FB;color:var(--primary);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.nx-sw{width:40px;height:22px;border-radius:11px;background:#fff;border:2px solid #2A2A30;position:relative;flex-shrink:0}
+.nx-sw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:7px;background:#2A2A30;transition:left .2s}
+.nx-row[aria-pressed="true"] .nx-sw{background:var(--primary);border-color:var(--primary)}
+.nx-row[aria-pressed="true"] .nx-sw::after{left:20px;background:#fff}
+.nx-foot{font-size:12px;color:#8A8A92;margin:12px 0 0}
+.nx-tbl{border:1px solid #ECECF0;border-radius:12px;overflow:auto}
+.nx-tbl table{min-width:860px}
+.nx-tbl td:first-child,.nx-tbl th:first-child{min-width:230px}
+.nx-tbl td:first-child:has(.cb),.nx-tbl th:first-child:has(.cb){min-width:0}
+.nx-tbl th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#8A8A92;font-weight:500;background:#FAFAFC;padding:11px 12px}
+.nx-tbl td{padding:10px 12px;font-size:13px}
+.nx-pn{margin:0;font-weight:600;font-size:13px}
+.nx-ps{margin:1px 0 0;font-size:11px;color:#8A8A92}
+.nx-cell{display:inline-flex;align-items:center;border:1px solid #D9D9E0;border-radius:8px;height:32px;width:116px;padding:0 8px;gap:4px;background:#fff}
+.nx-cell.sm{width:78px}
+.nx-cell.off{background:#F6F6F8}
+.nx-cell:focus-within{border-color:var(--primary);box-shadow:0 0 0 3px #E4DEFC}
+.nx-cell span{font-size:12px;color:#8A8A92}
+.nx-cell input{border:0;outline:0;background:transparent;width:100%;text-align:right;font-size:13px}
+.nx-hero{background:#E9EEFD;border:1px solid #C9D3F5;border-radius:14px;padding:16px 14px;text-align:center}
+.nx-hl{margin:0;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#3A3A42}
+.nx-hv{margin:4px 0 0;font-size:34px;font-weight:700;color:#1B1B1F;letter-spacing:-.01em}
+.nx-hv small{font-size:16px;font-weight:600;color:#55555C}
+.nx-hs{margin:4px 0 0;font-size:12px;color:#55555C}
+.nx-metric{border:1px solid #E4E4EA;border-radius:14px;padding:14px 16px;background:#fff}
+.nx-metric.center{text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+.nx-ml{margin:0;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#3A3A42;display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%}
+.nx-metric.center .nx-ml{justify-content:center;letter-spacing:.08em}
+.nx-mv{margin:4px 0 0;font-size:22px;font-weight:700;color:#1B1B1F}
+.nx-ms{margin:2px 0 0;font-size:12px;color:#8A8A92}
+.nx-leg{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;width:100%;font-size:12px;text-align:left}
+.nx-leg span{display:flex;align-items:center;gap:6px}
+.nx-leg i{width:10px;height:10px;border-radius:5px;flex-shrink:0}
+.nx-leg b{margin-left:auto;font-weight:500;color:#55555C}
+.nx-det{border:1px solid #E4E4EA;border-radius:14px;padding:12px 16px;background:#fff}
+.nx-det summary{font-size:14px;font-weight:600;cursor:pointer;list-style:none;display:flex;justify-content:space-between}
+.nx-det summary::after{content:"⌄";color:#3E63DD}
+.nx-det[open] summary{margin-bottom:8px}
+.nx-det div{display:flex;justify-content:space-between;font-size:12px;padding:5px 0;border-top:1px solid #F0F0F3}
+.nx-det div span{color:#6A6A72}
+.nx-2b{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.empty-r{padding:34px 18px;color:#8A8A92;font-size:14px}
+.empty-r p{margin:6px 0 0;max-width:240px}
+@media (max-width:1100px){.nx-grid{grid-template-columns:1fr}.nx-right{position:static}}
+@media (max-width:640px){.nx-g2,.nx-mkps{grid-template-columns:1fr}}
+/* rentabilidade · visual real */
+.rk-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;margin-bottom:16px}
+.rk-top{display:grid;grid-template-columns:minmax(300px,1fr) minmax(0,1.9fr);gap:14px}
+.rk-farol{background:#fff;border:1px solid #E4E4EA;border-radius:16px;padding:16px 14px 14px}
+.rk-fh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rk-fh h2{margin:0;font-size:15px;font-weight:500;display:flex;align-items:center;gap:8px}
+.rk-fh h2 i{width:11px;height:11px;border-radius:6px;background:var(--red);display:inline-block}
+.rk-fh span{font-size:12px;color:var(--muted)}
+.rk-fls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rk-fl{border:1px solid #E4E4EA;border-radius:12px;padding:10px 10px 0;display:flex;flex-direction:column}
+.rk-fl.r{border-color:#F2B8BA;background:#FFF8F8}
+.rk-fll{margin:0;font-size:12px;display:flex;align-items:center;gap:6px}
+.rk-fll i{width:7px;height:7px;border-radius:4px;display:inline-block}
+.rk-fln{margin:4px 0 0;font-size:20px;font-weight:600}
+.rk-fln small{font-size:11px;color:var(--muted);font-weight:400}
+.rk-flr{margin:2px 0 8px;font-size:11px;color:var(--muted)}
+.rk-flb{border:0;border-top:1px solid #EFEFF3;background:transparent;padding:8px 0;font-size:11px;font-weight:500;display:flex;justify-content:space-between;margin:0 -10px;padding-left:10px;padding-right:10px}
+.rk-fn{margin:10px 0 0;font-size:11px;color:var(--muted);line-height:1.45}
+.rk-bigs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.rk-big{background:#fff;border:1px solid #E4E4EA;border-left:3px solid #E4E4EA;border-radius:16px;padding:16px 16px 12px;display:flex;flex-direction:column}
+.rk-bh{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.rk-bh p{margin:0;font-size:13px;color:#55555C;display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.rk-ic{width:24px;height:24px;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.rk-bv{margin:22px 0 2px;font-size:22px;font-weight:600}
+.rk-tr{margin:0;font-size:12px;display:flex;align-items:center;gap:4px}
+.rk-tr.good{color:#06845B}.rk-tr.bad{color:#D92D32}
+.rk-bar{height:5px;border-radius:3px;background:#EEF1FB;margin:auto 0 6px;position:relative;overflow:hidden;margin-top:18px}
+.rk-bar span{position:absolute;inset:0 auto 0 0;border-radius:3px}
+.rk-bs{margin:0;font-size:11px;color:#77777E}
+.rk-smalls{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:14px}
+.rk-sm{background:#fff;border:1px solid #E4E4EA;border-left:3px solid #B9C6F5;border-radius:14px;padding:12px 14px}
+.rk-sv{margin:8px 0 2px;font-size:18px;font-weight:600}
+.rk-tcard{margin-top:16px;background:#fff;border:1px solid #E4E4EA;border-radius:16px;padding:16px 0 0;overflow:hidden}
+.rk-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:0 16px}
+.rk-search{display:flex;align-items:center;gap:8px;border:1px solid #D9D9E0;border-radius:10px;padding:0 12px;height:38px;min-width:260px}
+.rk-search input{border:0;outline:0;background:transparent;width:100%;font-size:13px}
+.rk-aliq{display:flex;align-items:center;gap:8px;font-size:13px}
+.rk-in{display:inline-flex;align-items:center;border:1px solid #D9D9E0;border-radius:8px;height:34px;padding:0 10px;width:72px}
+.rk-in input{border:0;outline:0;width:100%;font-size:13px}
+.rk-in em{font-style:normal;color:#55555C;font-size:12px}
+.rk-tr-r{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-left:auto}
+.rk-sw{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#77777E;margin-right:4px}
+.rk-sw i{width:36px;height:20px;border-radius:10px;background:#D0D0D8;position:relative}
+.rk-sw i::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:8px;background:#fff}
+.rk-tb{display:inline-flex;align-items:center;gap:7px;border:1px solid #CFD6F2;border-radius:8px;padding:7px 12px;font-size:13px;color:#2A2A30;background:#fff}
+.rk-ql{margin:14px 16px 6px;font-size:12px;color:#77777E}
+.rk-chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 14px;border-bottom:1px solid #EFEFF3;align-items:center}
+.rk-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid #CFD6F2;border-radius:20px;padding:5px 12px;font-size:12px;color:#2A2A30;background:#fff}
+.rk-chip b{font-weight:500;color:var(--primary);font-size:11px;margin-left:4px}
+.rk-chip.on{border-color:var(--primary);background:var(--primary-soft);color:var(--primary)}
+.rk-views{margin-left:auto;display:inline-flex;align-items:center;gap:7px;border:1px solid #CFD6F2;border-radius:8px;padding:7px 12px;font-size:13px}
+.rk-sub{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px}
+.rk-sub span:first-child{font-size:12px;color:#55555C;border:1px solid #E4E4EA;border-radius:8px;padding:4px 9px}
+.rk-tw{overflow-x:auto;margin:0 16px 16px;border:1px solid #E4E4EA;border-radius:12px}
+.rk-t{border-collapse:separate;border-spacing:0;min-width:2050px}
+.rk-t th{font-weight:500;font-size:13px;color:#2A2A30;background:#fff;padding:18px 14px;border-bottom:1px solid #E4E4EA;border-right:1px solid #EFEFF3;text-align:left;white-space:nowrap}
+.rk-t th i{font-style:normal;color:#B0B0B8;margin-right:10px;letter-spacing:1px}
+.rk-t td{padding:12px 14px;border-bottom:1px solid #F0F0F3;font-size:13px;background:#fff}
+.rk-t tr.click:hover td{background:#FBFAFF}
+.rk-t tr.sel td{background:#F6F4FF}
+.rk-t .rk-mkt{background:#F8F7FE}
+.rk-t th.rk-mkt{color:var(--primary);border-top:2px solid var(--primary)}
+.rk-t .rk-cb{width:44px;position:sticky;left:0;z-index:2}
+.rk-t .rk-sticky{position:sticky;left:44px;z-index:2;border-right:1px solid #E4E4EA}
+.rk-link{color:#1B1B1F}
+tr.click:hover .rk-link{color:var(--primary);text-decoration:underline}
+.rk-cost{display:inline-block;border:1px solid #D9D9E0;border-radius:8px;padding:7px 10px;min-width:110px;font-size:13px}
+.rk-jp{display:inline-block;border:1px solid #CFD6F2;border-radius:8px;padding:6px 10px;color:#55555C}
+/* painel Detalhes do anúncio */
+.sp{border-top-left-radius:0}
+.dp-h{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:1px solid #EFEFF3}
+.dp-h h2{margin:0;font-size:16px;font-weight:500}
+.dp-x{width:32px;height:32px;border:0;background:transparent;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;color:#3A3A42}
+.dp-x:hover{background:#F2F2F5}
+.dp-b{flex:1;overflow-y:auto;padding:16px 18px 20px;display:flex;flex-direction:column;gap:10px;background:#fff}
+.dp-b > *{flex-shrink:0}
+.dp-prod{display:flex;gap:14px;align-items:center;border:1px solid #E4E4EA;border-radius:14px;padding:12px}
+.dp-th{width:58px;height:58px;border-radius:10px;background:#F4F4F6;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.dp-pn{margin:0;font-size:14px;font-weight:500}
+.dp-ps{margin:2px 0 0;font-size:11px;color:#77777E}
+.dp-tabs{display:grid;grid-template-columns:1fr 1fr;border:1px solid #D9D9E0;border-radius:8px;overflow:hidden;min-height:36px}
+.dp-tabs button{border:0;background:#fff;height:34px;font-size:13px;color:#77777E}
+.dp-tabs button.on{background:var(--primary);color:#fff;font-weight:600}
+.dp-ms{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dp-m{border:1px solid #E4E4EA;border-radius:10px;padding:8px 12px}
+.dp-ml{margin:0;font-size:11px;color:#77777E}
+.dp-mv{margin:2px 0 0;font-size:16px;font-weight:500;color:#1B1B1F}
+.dp-msub{margin:1px 0 0;font-size:11px;color:#77777E}
+.dp-sec{border:1px solid #E4E4EA;border-radius:14px;padding:12px 14px}
+.dp-st{margin:0;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#55555C}
+.dp-sd{margin:2px 0 0;font-size:11px;color:#77777E;line-height:1.45}
+.dp-r{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-top:1px solid #F0F0F3;font-size:13px}
+.dp-sec .dp-r:first-of-type{margin-top:8px}
+.dp-r > span:first-child{color:#3A3A42}
+.dp-r > span:last-child{text-align:right;color:#1B1B1F}
+.dp-r.hl{background:#F8F6FF;margin:0 -14px;padding-left:14px;padding-right:14px}
+.dp-in{display:inline-block;border:1px solid #D9D9E0;border-radius:8px;padding:6px 12px;min-width:110px;text-align:right}
+.dp-yes{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#06845B;background:#E6F6EF;border-radius:8px;padding:3px 8px}
+.dp-no{display:inline-flex;font-size:12px;color:#55555C;background:#F0F0F4;border-radius:8px;padding:3px 8px}
+.dp-links{display:flex;gap:16px;margin:10px 0 0;font-size:12px}
+.dp-f{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 16px;border-top:1px solid #EFEFF3;background:#fff}
+.dp-btn{height:42px;border-radius:10px;border:1px solid #E4E4EA;background:#fff;font-size:13px;color:#55555C;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.dp-btn.pri{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:600}
+.dp-btn.pri:hover{background:var(--primary-dark)}
+.dp-out{width:100%;margin-top:12px;height:40px;border:1px solid var(--primary);border-radius:10px;background:#fff;color:var(--primary);font-size:13px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.dp-out:hover{background:var(--primary-soft)}
+.dp-cmp{display:flex;flex-direction:column;gap:6px;font-size:12px;color:#55555C}
+.dp-seg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #D9D9E0;border-radius:8px;overflow:hidden}
+.dp-seg button{border:0;background:#fff;height:30px;font-size:12px;color:#77777E}
+.dp-seg button.on{background:#EEEBFD;color:var(--primary);font-weight:600}
+.dp-wk{display:flex;flex-direction:column;gap:4px;margin-top:10px}
+.dp-wb{display:grid;grid-template-columns:62px 1fr 58px;align-items:center;gap:8px;border:0;background:transparent;border-radius:8px;padding:5px 6px;text-align:left}
+.dp-wb:hover{background:#FAFAFC}
+.dp-wb.a{background:#F4F2FE}
+.dp-wb.b{background:#EEEBFD;outline:1px solid #CFC6F7}
+.dp-wl{font-size:12px;font-weight:500;display:flex;flex-direction:column;line-height:1.2}
+.dp-wl small{font-size:10px;color:#9A9AA2;font-weight:400}
+.dp-wt{position:relative;height:12px}
+.dp-wt .z{position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:#C9C9D1}
+.dp-wt .bar{position:absolute;top:0;bottom:0;border-radius:3px}
+.dp-wv{font-size:12px;font-weight:600;text-align:right}
+.dp-wleg{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:11px;color:#77777E}
+.dp-wleg i{width:8px;height:8px;border-radius:2px;display:inline-block;margin-right:5px}
+.dp-read{margin:8px 0 0;font-size:13px;line-height:1.5;border-radius:10px;padding:10px 12px}
+.dp-read.g{background:#E6F6EF;color:#05603F}.dp-read.o{background:#FEF2E0;color:#7A4300}.dp-read.n{background:#F3F3F6;color:#3A3A42}
+.sp.wide .dp-b{display:grid;grid-template-columns:1fr 1fr;align-content:start;grid-auto-rows:min-content;align-items:start}
+.sp.wide .dp-b > .dp-prod,.sp.wide .dp-b > .dp-tabs,.sp.wide .dp-b > .dp-cmp{grid-column:1/-1}
+@media (max-width:1100px){.rk-top{grid-template-columns:1fr}.rk-smalls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rp-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px}
+.rp-head > div{flex:1 1 220px;min-width:0}
+.dp-msub .rp-d{display:inline;margin-left:2px;font-size:11px}
+.rp-t{margin:2px 0 0;font-size:16px;font-weight:600}
+.dp-out.sm{width:auto;margin:0;height:34px;padding:0 12px;flex-shrink:0}
+.rp-chart{position:relative;display:grid;grid-template-columns:repeat(5,1fr);gap:8px;height:170px;margin-top:10px}
+.rp-meta{position:absolute;right:0;top:-2px;font-size:10px;color:#06845B;font-weight:600}
+.rp-col{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.rp-bv{font-size:11px;font-weight:600}
+.rp-bt{position:relative;flex:1;width:100%}
+.rp-bt .z{position:absolute;left:0;right:0;top:50%;border-top:1px solid #C9C9D1}
+.rp-bt .b{position:absolute;left:28%;right:28%;border-radius:4px}
+.rp-bl{font-size:11px;font-weight:500;text-align:center;line-height:1.2}
+.rp-bl small{display:block;font-size:10px;color:#9A9AA2;font-weight:400}
+.rp-tw{overflow-x:auto;margin:10px -14px -12px;border-top:1px solid #F0F0F3}
+.rp-t{border-collapse:collapse;width:100%;min-width:640px;font-size:12px}
+.rp-t th,.rp-t td{padding:8px 10px;border-bottom:1px solid #F0F0F3;text-align:right;white-space:nowrap;vertical-align:top}
+.rp-t thead th{font-size:11px;font-weight:600;color:#3A3A42;background:#FAFAFC}
+.rp-t thead th small{display:block;font-size:10px;color:#9A9AA2;font-weight:400}
+.rp-t tbody th{text-align:left;font-weight:400;color:#3A3A42;position:sticky;left:0;background:#fff}
+.rp-t thead th:first-child{text-align:left;position:sticky;left:0;z-index:1}
+.rp-t tr.grp th{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#8A8A92;background:#FAFAFC;padding:6px 10px}
+.rp-t tr.st th{font-weight:600;color:#1B1B1F}
+.rp-t tr.st .rp-v{font-weight:600}
+.rp-v{display:block;color:#1B1B1F}
+.rp-d{display:block;font-size:10px;margin-top:1px}
+.rp-d.g{color:#06845B}.rp-d.b{color:#D92D32}.rp-d.n{color:#A6A6AE}
+.rp-act{font-size:10px;color:#4A3A99;background:#F1EEFE;border-radius:6px;padding:2px 6px;white-space:nowrap}
+.sp.wide .dp-b > .rp-head,.sp.wide .dp-b > .rp-tsec{grid-column:1/-1}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="l">
+    <button class="ib" data-act="nav" aria-label="Abrir menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <button class="ib" data-act="back" aria-label="Voltar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  </div>
+  <div class="r">
+    <span class="pill-demo"><i></i>DEMO</span>
+    <span class="pill-coins"><span class="coin" style="background:radial-gradient(circle at 35% 35%,#8B6CFF,#3A1CB8)"></span><span class="coin" style="background:radial-gradient(circle at 35% 35%,#FFB547,#E0730B);margin-left:-12px;border:2px solid #fff"></span>200
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9A9AA2" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span>
+    <span class="bell" aria-label="Notificações" role="img"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#77777E" stroke-width="1.7" aria-hidden="true"><path d="M6 16V11a6 6 0 1112 0v5l2 2H4z"/><path d="M10 20a2 2 0 004 0"/></svg></span>
+    <span class="avatar">TS</span>
+  </div>
+</header>
+
+<div class="nav-back" data-act="nav"></div>
+<nav class="nav" aria-label="Menu principal">
+  <div class="brand"><span class="mk"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 19L12 5l7 14M8 13h8"/></svg></span><span class="lbl">Nexus</span></div>
+  <a href="#" data-go="placeholder" data-name="Página inicial" title="Página inicial"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/></svg><span class="lbl">Página inicial</span></a>
+  <a href="#" data-go="placeholder" data-name="Meu diagnóstico" title="Meu diagnóstico"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="6" width="16" height="13" rx="3"/><circle cx="12" cy="12.5" r="3"/></svg><span class="lbl">Meu diagnóstico</span></a>
+  <a href="#" data-go="tools" data-name="Ferramentas" title="Ferramentas"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16v11H4zM8 8V5h8v3"/></svg><span class="lbl">Ferramentas</span></a>
+  <a href="#" data-go="placeholder" data-name="Tarefas" title="Tarefas"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10M4 6l1.5 1.5L7 5M4 12l1.5 1.5L7 11M4 18l1.5 1.5L7 17"/></svg><span class="lbl">Tarefas</span></a>
+  <div class="sec"><span>NEGÓCIOS</span></div>
+  <div class="sub">
+  <a href="#" data-go="placeholder" data-name="Dashboard Geral" title="Dashboard Geral"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span class="lbl">Dashboard Geral</span></a>
+  <a href="#" data-go="placeholder" data-name="DRE" title="DRE"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span class="lbl">DRE</span></a>
+  <a href="#" data-go="placeholder" data-name="Projeção Financeira" title="Projeção Financeira"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 16v-3M12 16V9M16 16v-5"/></svg><span class="lbl">Projeção Financeira</span></a>
+  <a href="#" data-go="placeholder" data-name="Metas" title="Metas"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/></svg><span class="lbl">Metas</span></a>
+  <a href="#" data-go="rent" data-name="Rentabilidade" title="Rentabilidade"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16M7 16V11M12 16V6M17 16v-8"/></svg><span class="lbl">Rentabilidade</span></a>
+  <a href="#" data-go="placeholder" data-name="Estoque" title="Estoque"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/></svg><span class="lbl">Estoque</span></a>
+  </div>
+  <div class="grow"></div>
+  <div class="div"></div>
+  <a href="#" data-go="placeholder" data-name="Parceiros" title="Parceiros"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12l4-4 5 3 5-3 4 4-9 7z"/></svg><span class="lbl">Parceiros</span></a>
+  <a href="#" data-go="placeholder" data-name="Suporte" title="Suporte"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-1 .6-1.5 1.2-1.5 2.5M12 17h0"/></svg><span class="lbl">Suporte</span></a>
+</nav>
+
+<main id="main"></main>
+
+<div class="sp-back" data-act="sp-close"></div>
+<aside class="sp" id="sp" aria-label="Detalhes do anúncio">
+  <div class="sp-grip" id="grip" title="Arraste para redimensionar"><span></span></div>
+  <div id="sp-in" style="display:flex;flex-direction:column;height:100%"></div>
+</aside>
+
+<div id="bulk"></div>
+<div id="overlay"></div>
+
+<script>
+/* ---------- dados do caso Beto ---------- */
+const PRODUCTS = [
+  {id:1,name:'Controlador Digital Coel Y39uq',sku:'COEL-Y39UQ',price:150,cost:130,units:65,ads:'Ativo',curve:'A',cat:true,mkt:[146,321],read:'No piso do mercado',pulse:'https://joompulse.com/dashboard/beginner-products/MLB6087272520?utm_campaign=pulse_mcp',meli:'https://www.mercadolivre.com.br/p/MLB34004239'},
+  {id:2,name:'Relé Temporizador Multi Escala Coel Aegm',sku:'COEL-AEGM',price:116,cost:100,units:72,ads:'Sem campanha',curve:'A',cat:false,mkt:[116,215],read:'O mais barato do mercado',pulse:'https://joompulse.com/dashboard/beginner-products/MLB4973476170?utm_campaign=pulse_mcp',meli:'https://produto.mercadolivre.com.br/MLB-4973476170'},
+  {id:3,name:'Controlador de Temperatura Coel Y39',sku:'COEL-Y39',price:200,cost:172,units:40,ads:'Ativo',curve:'A',cat:true,mkt:[146,467],read:'Abaixo do centro da faixa',pulse:'https://joompulse.com/dashboard/beginner-products/MLB7717427934?utm_campaign=pulse_mcp',meli:'https://produto.mercadolivre.com.br/MLB-7717427934'},
+  {id:4,name:'Transmissor de Temperatura Coel Att1',sku:'COEL-ATT1',price:204,cost:176,units:35,ads:'Ativo',curve:'A',cat:true,mkt:[210,403],read:'Abaixo do piso do mercado',pulse:'https://joompulse.com/dashboard/beginner-products/MLB7585285200?utm_campaign=pulse_mcp',meli:'https://www.mercadolivre.com.br/p/MLB49277352'},
+  {id:5,name:'Temporizador Horário Bwt40 48a',sku:'COEL-BWT40-48A',price:151,cost:130,units:22,ads:'Ativo',curve:'B',cat:true,mkt:[142,293],read:'Briga de preço com o líder',pulse:'https://joompulse.com/dashboard/beginner-products/MLB5400744679?utm_campaign=pulse_mcp',meli:'https://www.mercadolivre.com.br/p/MLB27095177'},
+  {id:6,name:'Programador Horário Bwt40 Hr 100 A 240vca',sku:'COEL-BWT40-HR',price:151,cost:130,units:20,ads:'Pausado',curve:'B',cat:false,mkt:[144,156],read:'Sem folga de preço',pulse:'https://joompulse.com/dashboard/beginner-products/MLB4265887849?utm_campaign=pulse_mcp',meli:'https://produto.mercadolivre.com.br/MLB-4265887849'},
+  {id:7,name:'Termostato Digital Coel Y39uhqr Triac',sku:'COEL-Y39UHQR',price:150,cost:130,units:17,ads:'Pausado',curve:'B',cat:false,mkt:null,read:'Sem comparável no JoomPulse'},
+  {id:8,name:'Timer Analógico Coel',sku:'COEL-TIMER',price:203,cost:175,units:15,ads:'Pausado',curve:'B',cat:false,mkt:[150,440],read:'2º mais barato do mercado',pulse:'https://joompulse.com/dashboard/beginner-products/MLB1405106123?utm_campaign=pulse_mcp',meli:'https://produto.mercadolivre.com.br/MLB-1405106123'},
+  {id:9,name:'Temporizador Horário Bwt40 (Chocadeira)',sku:'COEL-BWT40-CH',price:160,cost:138,units:15,ads:'Pausado',curve:'B',cat:false,mkt:null,read:'Sem comparável no JoomPulse'},
+  {id:10,name:'Programador Horário Recarregável Bwt-40hr',sku:'COEL-BWT40-RC',price:160,cost:138,units:13,ads:'Pausado',curve:'C',cat:false,mkt:[145,245],read:'No piso do mercado'},
+  {id:11,name:'Kit Controlador Universal Cervejeira Coel',sku:'COEL-KIT-CERV',price:310,cost:267,units:6,ads:'Pausado',curve:'C',cat:false,mkt:[347,544],read:'Abaixo do piso do mercado'},
+  {id:12,name:'Controlador de Nível Coel Cn1328/a 100mm',sku:'COEL-CN1328A-100',price:2009,cost:1730,units:2,ads:'Ativo',curve:'C',cat:true,mkt:[2114,2978],read:'Comparável fraco',pulse:'https://joompulse.com/dashboard/beginner-products/MLB4481479523?utm_campaign=pulse_mcp',meli:'https://www.mercadolivre.com.br/p/MLB65840967'},
+  {id:13,name:'Controlador de Nível Coel Cn1328/a 80mm',sku:'COEL-CN1328A-80',price:1852,cost:1595,units:2,ads:'Sem campanha',curve:'C',cat:false,mkt:[1911,2093],read:'No piso do mercado',pulse:'https://joompulse.com/dashboard/beginner-products/MLB7659604382?utm_campaign=pulse_mcp',meli:'https://produto.mercadolivre.com.br/MLB-7659604382'},
+  {id:14,name:'Controlador de Nível Coel Cn1328/b 80mm',sku:'COEL-CN1328B-80',price:1724,cost:1485,units:1,ads:'Ativo',curve:'C',cat:false,mkt:[2093,2093],read:'Referência: Cn1328/a 80mm'}
+];
+const RATES = {com:12, tax:7, ads:5}; // % do preço
+PRODUCTS.forEach(p => { p.frete = +(p.price*0.0433).toFixed(2); });
+
+/* ---------- utilidades ---------- */
+const $ = (s, el=document) => el.querySelector(s);
+const nf = (v,d=2) => Number(v).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const brl = v => 'R$ ' + nf(v,2);
+const sg = (v,d=1) => (v>0.0001?'+':v<-0.0001?'−':'') + nf(Math.abs(v),d);
+const pctS = (v,d=1) => sg(v*100,d) + '%';
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const marginOf = (price, cost, frete, ratesPct) => (price - cost - frete - price*ratesPct/100) / price;
+const curMargin = p => marginOf(p.price, p.cost, p.frete, RATES.com+RATES.tax+RATES.ads);
+const priceFor = (cost, frete, ratesPct, m) => { const d = 1 - (ratesPct + m)/100; return d <= 0 ? null : (cost + frete)/d; };
+const mClass = m => m < 0 ? 'red' : m < .15 ? 'orange' : m < .25 ? 'blue' : 'green';
+const mColor = m => ({red:'#D92D32',orange:'#C46A00',blue:'#3E63DD',green:'#06845B'})[mClass(m)];
+const byId = id => PRODUCTS.find(p => p.id === id);
+const icon = {
+  box:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/></svg>',
+  calc:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h1M12 12h1M16 12h0M8 16h1M12 16h1M16 16h0"/></svg>',
+  week:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+  close:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  expand:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>',
+  shrink:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M20 10h-6V4M4 14h6v6M14 10l7-7M10 14l-7 7"/></svg>',
+  check:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg>',
+  search:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#8A8A92" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
+  arrow:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+  up:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
+  pen:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
+  help:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2904CD" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-1 .6-1.5 1.2-1.5 2.5M12 17h0"/></svg>',
+  store:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 9l1-5h14l1 5M4 9v11h16V9M4 9h16M9 20v-6h6v6"/></svg>',
+  cal:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+  upload:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2904CD" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg>'
+};
+const statusIcons = p => `<span class="statusic" aria-label="Status do anúncio">
+  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" class="${p.ads==='Ativo'?'':'off'}"><path d="M5 15l4 4M14 4l6 6-9 9H5v-6z"/></svg>
+  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="8" cy="8" r="1.5"/></svg>
+  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" class="${p.units>=15?'':'off'}"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg>
+  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" class="${p.cat?'':'off'}"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6"/></svg></span>`;
+
+/* ---------- simulação semanal (6 semanas do plano) ---------- */
+const WEEKS = [
+  {l:'Semana 1',d:'30/11 – 06/12',a:'Ponto de partida'},
+  {l:'Semana 2',d:'07/12 – 13/12',a:'Promoção removida'},
+  {l:'Semana 3',d:'14/12 – 20/12',a:'Triagem de Ads'},
+  {l:'Semana 4',d:'21/12 – 27/12',a:'+3% no preço'},
+  {l:'Semana 5',d:'28/12 – 03/01',a:'+3% no preço'},
+  {l:'Semana 6',d:'04/01 – 10/01',a:'+3% no preço'}
+];
+function weekly(p){
+  const headroom = p.mkt && p.mkt[1] >= p.price*1.15;
+  const keepAds = p.ads === 'Ativo' && p.curve === 'A';
+  const base = p.units/4.3;
+  let u = base, price = p.price;
+  return WEEKS.map((w,i) => {
+    if(i===1){ price = p.price/0.95; u *= 0.93; }
+    if(i===2){ u *= (p.ads==='Ativo' && !keepAds) ? 0.72 : 0.98; }
+    if(i>=3 && headroom){ price *= 1.03; u *= 0.985; }
+    const ads = i<=1 ? 5 : (keepAds ? 5 : 0);
+    const m = marginOf(price, p.cost, p.frete, RATES.com+RATES.tax+ads);
+    const un = Math.max(0, Math.round(u*10)/10);
+    return {...w, price, units:un, m, adsPct: ads, profit: price*m*un, action: i>=3 && !headroom ? 'Preço mantido' : w.a};
+  });
+}
+
+/* ---------- estado ---------- */
+const S = {
+  screen:'rent', placeholderName:'',
+  filter:'Prejuízo', tableSel:new Set(),
+  sp:{open:false, id:3, tab:'detalhes', wide:false, width:460, pairA:4},
+  calc:null,
+  lote:{step:1, sel:new Set(), q:'', f:{margem:new Set(),curva:new Set(),ads:new Set(),mercado:new Set()}, fOpen:false, globalM:15, cap:true, items:{}, mode:'all', type:'classico', imp:7, tacos:5, afil:0, out:0, outU:'R$', mkp:'ml'},
+  calcTab:'one', calcFrom:'tools', toolCat:'Tudo', toolQ:'',
+  modal:null, toast:null
+};
+
+/* ---------- telas ---------- */
+function render(){
+  const navKey = S.screen==='calc' ? S.calcFrom : S.screen;
+  document.querySelectorAll('.nav a').forEach(a => a.classList.toggle('on', navKey==='placeholder' ? a.dataset.name===S.placeholderName : a.dataset.go===navKey));
+  if(S.screen==='calc' && !S.calc) initCalc(3);
+  const m = $('#main');
+  if(S.screen==='rent') m.innerHTML = viewRent();
+  else if(S.screen==='tools') m.innerHTML = viewTools();
+  else if(S.screen==='calc') m.innerHTML = viewCalc();
+  else m.innerHTML = viewPlaceholder();
+  if(S.screen==='calc' && S.calcTab==='one') updateCalc();
+  if(S.screen==='calc' && S.calcTab==='multi' && S.lote.step===2) updateLoteTotals();
+  renderSP(); renderBulk(); renderOverlay();
+}
+function goCalc(tab, from){ S.calcTab=tab; S.calcFrom=from||S.screen; S.screen='calc'; S.sp.open=false; window.scrollTo(0,0); render(); }
+
+/* ---------- ferramentas ---------- */
+const TOOLS = [
+  {id:'calc',name:'Calculadora de Precificação',desc:'Descubra o preço certo para cada anúncio, um a um ou vários de uma vez, com custos, margem e preço do mercado.',cat:['Financeiro','Negócio'],cost:0,hot:true,tint:'#EEF0FE',color:'#3E63DD',d:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h1M12 12h1M16 12h0M8 16h1M12 16h1M16 16h0"/>'},
+  {id:'img',name:'Gerador de Imagens IA',desc:'Gere imagens profissionais para seus anúncios com inteligência artificial: cards de benefícios, fotos ambientadas e banners.',cat:['IA','Anúncio','Conteúdo'],cost:75,from:true,hot:true,tint:'#F1EEFE',color:'#7C4DFF',d:'<rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M20 16l-5-5-8 8"/>'},
+  {id:'clip',name:'Gerador de Clips',desc:'Transforme as imagens do seu anúncio em um vídeo através de inteligência artificial.',cat:['IA','Conteúdo'],cost:600,hot:true,tint:'#ECEDF2',color:'#7C4DFF',d:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/>'},
+  {id:'diag',name:'Diagnóstico Estratégico',desc:'Um raio-x da sua operação com as prioridades para os próximos 30 dias.',cat:['Negócio'],cost:null,tint:'#EAF6F1',color:'#06845B',d:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M8 11h6M11 8v6"/>'}
+];
+function viewTools(){
+  const q=S.toolQ.trim().toLowerCase();
+  const list=TOOLS.filter(t=>(S.toolCat==='Tudo'||t.cat.includes(S.toolCat)) && (!q||t.name.toLowerCase().includes(q)));
+  const coin='<span class="coin" style="width:18px;height:18px;background:radial-gradient(circle at 35% 35%,#8B6CFF,#3A1CB8)"></span>';
+  return `<div class="tools-bar">
+    <div style="display:flex;flex-wrap:wrap;gap:8px">${['Tudo','Anúncio','Conteúdo','Negócio','Financeiro','IA'].map(c=>`<button class="catbtn ${S.toolCat===c?'on':''}" data-tcat="${c}">${c}</button>`).join('')}</div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><label class="search" style="min-width:220px">${icon.search}<span class="sr">Buscar ferramenta</span><input id="tool-q" placeholder="Buscar ferramenta" value="${esc(S.toolQ)}" autocomplete="off"></label>
+    <span class="btn" style="gap:10px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg>Recomendadas</span></div>
+  </div>
+  <div class="tools">${list.map(t=>`<article class="card tool">
+    <div class="hero" style="background:${t.tint}"><span class="ic" style="color:${t.color}"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">${t.d}</svg></span>
+      <button class="fav" aria-label="Favoritar ${t.name}"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.6-7 10-7 10z"/></svg></button></div>
+    <h3>${t.name}${t.hot?'<span class="hot"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="13" width="4" height="8" rx="1"/><rect x="10" y="8" width="4" height="13" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/></svg>Em alta</span>':''}</h3>
+    <p class="d">${t.desc}</p>
+    <div class="ft"><div>${t.cost===0?'<span class="free">Grátis</span>':t.cost?`${t.from?'<span class="t-muted" style="font-size:12px;display:block">A partir de</span>':''}<b style="font-size:18px;display:flex;align-items:center;gap:6px">${coin}${t.cost}</b>${t.from?'':'<span class="t-muted" style="font-size:12px">por uso</span>'}`:'<span class="t-muted" style="font-size:13px">Créditos por uso</span>'}</div>
+      <button class="btn pri" data-tool="${t.id}">Usar ${icon.arrow}</button></div>
+  </article>`).join('') || '<div class="card empty">Nenhuma ferramenta encontrada.</div>'}</div>`;
+}
+
+function viewPlaceholder(){
+  return `<div class="card empty" style="margin-top:20px">
+    <p style="font-size:16px;font-weight:600;color:var(--text);margin:0">${esc(S.placeholderName)}</p>
+    <p style="margin:6px 0 18px">Esta área não faz parte da demonstração do caso Beto.</p>
+    <div style="display:flex;gap:10px;justify-content:center"><button class="btn" data-go="tools">Ferramentas</button><button class="btn pri" data-go="rent">Rentabilidade</button></div></div>`;
+}
+
+function rentKPIs(){
+  const k={rev:0,frete:0,cost:0,com:0,tax:0,ads:0};
+  PRODUCTS.forEach(p=>{ const u=p.units; k.rev+=p.price*u; k.frete+=p.frete*u; k.cost+=p.cost*u; k.com+=p.price*.12*u; k.tax+=p.price*.07*u; k.ads+=p.price*.05*u; });
+  k.gross=k.rev-k.cost; k.contrib=k.rev-k.cost-k.frete-k.com-k.tax-k.ads; k.markup=k.rev/k.cost;
+  return k;
+}
+const RI = {
+  help:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9A9AA2" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-1 .6-1.5 1.2-1.5 2.5M12 17h0" stroke-linecap="round"/></svg>',
+  truck:'<path d="M3 6h11v9H3zM14 9h4l3 3v3h-7z"/><circle cx="7" cy="17" r="1.6"/><circle cx="17" cy="17" r="1.6"/>',
+  bag:'<path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 016 0"/>',
+  cart:'<path d="M3 4h2l2.4 11h10.2L20 7H6.5"/><circle cx="9" cy="19" r="1.3"/><circle cx="17" cy="19" r="1.3"/>',
+  up:'<path d="M5 19L19 5M10 5h9v9"/>',
+  target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
+  box:'<path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/>',
+  pie:'<path d="M12 3v9h9A9 9 0 1112 3z"/><path d="M15 3.5A9 9 0 0120.5 9H15z"/>',
+  store:'<path d="M4 9l1-5h14l1 5M4 9v11h16V9M4 9h16"/>'
+};
+const ri = (k,c) => `<span class="rk-ic" style="background:${c}1A;color:${c}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${RI[k]}</svg></span>`;
+const trendDown = (txt,good) => `<p class="rk-tr ${good?'good':'bad'}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 7l6 6 4-4 8 8M21 11v6h-6"/></svg>${txt}</p>`;
+function viewRent(){
+  const counts = {red:0,orange:0,blue:0,green:0};
+  PRODUCTS.forEach(p => counts[mClass(curMargin(p))]++);
+  const n = PRODUCTS.length, K = rentKPIs();
+  const saud = counts.blue+counts.green;
+  const R=[70,56,42], cols=['#D92D32','#F08C00','#06845B'], vals=[counts.red/n, counts.orange/n, saud/n];
+  const rings = R.map((r,i)=>{ const c=2*Math.PI*r; return `<circle cx="90" cy="90" r="${r}" fill="none" stroke="#F0F0F4" stroke-width="11"/>${vals[i]?`<circle cx="90" cy="90" r="${r}" fill="none" stroke="${cols[i]}" stroke-width="11" stroke-linecap="round" stroke-dasharray="${(c*vals[i]-0.01).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 90 90)"/>`:''}`; }).join('');
+  const fl = (k,label,num,rule,col,filter) => `<div class="rk-fl ${k}"><p class="rk-fll"><i style="background:${col}"></i>${label}</p><p class="rk-fln" style="color:${col}">${num}<small> /${n}</small></p><p class="rk-flr">${rule}</p><button class="rk-flb" data-filter="${filter}" style="color:${col}">Ver estes ${num} <span aria-hidden="true">→</span></button></div>`;
+  const big = (label, val, color, ic, icc, sub, bar, barc, border, trend) => `<div class="rk-big" style="border-left-color:${border||'#E4E4EA'}"><div class="rk-bh"><p>${label} ${RI.help}</p>${ri(ic,icc)}</div><p class="rk-bv" style="color:${color}">${val}</p>${trend||'<p class="rk-tr" style="visibility:hidden">.</p>'}<div class="rk-bar"><span style="width:${Math.max(1,Math.min(100,bar*100)).toFixed(1)}%;background:${barc}"></span></div><p class="rk-bs">${sub}</p></div>`;
+  const small = (label, val, color, ic, icc, border, foot) => `<div class="rk-sm" style="border-left-color:${border}"><div class="rk-bh"><p title="${label}">${label} ${RI.help}</p>${ri(ic,icc)}</div><p class="rk-sv" style="color:${color||'#1B1B1F'}">${val}</p>${foot}</div>`;
+  const rows = filteredRent();
+  const chip = (c, ic) => `<button class="rk-chip ${S.filter===c?'on':''}" data-filter="${c}">${ic}${c} <b>${countFilter(c)||'–'}</b></button>`;
+  const cic = d => `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">${d}</svg>`;
+  return `
+  <section class="rk-head">
+    <div class="ph-l"><span class="ph-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 16v-4M12 16V8M16 16v-6"/></svg></span><div><h1>Rentabilidade</h1><p>Margem e lucro real por anúncio no período</p></div></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <span class="btn">${icon.store} Conta do Beto</span><span class="btn">${icon.cal} 27/10/26 – 25/11/26</span>
+      <span class="circ" aria-hidden="true">${icon.pen}</span><span aria-hidden="true">${icon.help}</span>
+    </div>
+  </section>
+
+  <section class="rk-top">
+    <div class="rk-farol">
+      <div class="rk-fh"><h2><i></i>Saúde dos anúncios</h2><span>${n} anúncios no período</span></div>
+      <div style="position:relative;width:180px;height:180px;margin:6px auto 4px">
+        <svg width="180" height="180" viewBox="0 0 180 180" role="img" aria-label="${counts.red} de ${n} anúncios com prejuízo">${rings}</svg>
+        <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><b style="font-size:26px">${n}</b><span style="font-size:11px;color:var(--muted)">anúncios</span></div>
+      </div>
+      <div class="rk-fls">
+        ${fl('g','Saudáveis',saud,'margem ≥ 15%','#06845B','Saudáveis')}
+        ${fl('o','Atenção',counts.orange,'margem < 15%','#C46A00','Atenção')}
+        ${fl('r','Prejuízo',counts.red,'margem < 0%','#D92D32','Prejuízo')}
+      </div>
+      <p class="rk-fn">Anúncios sem venda no período não entram na composição do farol</p>
+    </div>
+    <div class="rk-bigs">
+      ${big('Custo de Envio (R$)', brl(K.frete), '#1B1B1F', 'truck', '#3E63DD', `${nf(K.frete/K.rev*100,1)}% do faturamento líquido`, K.frete/K.rev, '#3E63DD')}
+      ${big('Margem Bruta (R$)', brl(K.gross), K.gross<0?'#D92D32':'#06845B', 'bag', '#06845B', `${nf(K.gross/K.rev*100,1)}% do faturamento líquido`, K.gross/K.rev, '#3E63DD', '#06845B')}
+      ${big('Faturamento Líquido (R$)', brl(K.rev), '#2904CD', 'cart', '#3E63DD', `403 unidades vendidas no período`, 1, '#3E63DD', '#2904CD', trendDown('18,5% em pedidos vs. anterior', false))}
+      ${big('Margem de Contribuição', pctS(K.contrib/K.rev), K.contrib<0?'#D92D32':'#06845B', 'up', K.contrib<0?'#D92D32':'#06845B', `${brl(K.contrib)} de margem no período`, Math.abs(K.contrib/K.rev), K.contrib<0?'#D92D32':'#3E63DD', K.contrib<0?'#D92D32':'#06845B')}
+    </div>
+  </section>
+  <section class="rk-smalls">
+    ${small('Investimento (ADS)', brl(K.ads), null, 'target', '#3E63DD', '#B9C6F5', trendDown('39% vs. anterior', true))}
+    ${small('Custo do produto (R$)', brl(K.cost), null, 'box', '#3E63DD', '#B9C6F5', `<p class="rk-tr t-muted">${nf(K.cost/K.rev*100,1)}% do faturamento</p>`)}
+    ${small('Impostos (R$)', brl(K.tax), null, 'pie', '#3E63DD', '#B9C6F5', `<p class="rk-tr t-muted">alíquota de 7%</p>`)}
+    ${small('Taxas de venda (R$)', brl(K.com), null, 'store', '#3E63DD', '#B9C6F5', `<p class="rk-tr t-muted">comissão média de 12%</p>`)}
+    ${small('Markup', nf(K.markup,2)+'x', K.markup<1.3?'#D92D32':'#06845B', 'bag', '#06845B', '#06845B', `<p class="rk-tr t-muted">faturamento ÷ custo do produto</p>`)}
+  </section>
+
+  <section class="rk-tcard">
+    <div class="rk-tools">
+      <label class="rk-search">${icon.search}<span class="sr">Buscar</span><input placeholder="Buscar por produto, ID ou SKU" aria-label="Buscar por produto, ID ou SKU"></label>
+      <label class="rk-aliq">Alíquota <span class="rk-in"><input value="7" aria-label="Alíquota"><em>%</em></span></label>
+      <div class="rk-tr-r">
+        <span class="rk-sw"><i></i>Agrupar família</span>
+        <span class="rk-tb">${cic('<path d="M4 5h16l-6 8v6l-4-2v-4z"/>')}Filtros</span>
+        <span class="rk-tb">${cic('<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 16v-5M12 16V8M16 16v-3"/>')}Curva ABC</span>
+        <span class="rk-tb">${cic('<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>')}Colunas</span>
+        <span class="rk-tb">Ações <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
+      </div>
+    </div>
+    <p class="rk-ql">Filtros rápidos</p>
+    <div class="rk-chips">
+      ${chip('Todos',cic('<circle cx="12" cy="12" r="8"/>'))}
+      ${chip('Prejuízo',cic('<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h0"/>'))}
+      ${chip('Curva A',cic('<path d="M12 3l2.6 5.6 6 .6-4.5 4 1.3 6L12 16l-5.4 3.2 1.3-6-4.5-4 6-.6z"/>'))}
+      ${chip('Com ADS',cic('<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M10 8h4M10 12h4"/>'))}
+      ${chip('Sem comparável',cic('<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>'))}
+      <span class="rk-views">${cic('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>')}Minhas visões <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
+    </div>
+    <div class="rk-sub"><span>Sem variações · Conta do Beto</span><span class="t-muted" style="font-size:12px">Clique no anúncio para ver os detalhes</span></div>
+    <div class="rk-tw"><table class="rk-t">
+      <thead><tr>
+        <th class="rk-cb"><input type="checkbox" class="cb" data-act="tsel-all" aria-label="Selecionar todos" ${rows.length && rows.every(p=>S.tableSel.has(p.id))?'checked':''}></th>
+        <th class="rk-sticky">Produto</th><th><i>···</i>Status</th><th><i>···</i>Preço</th><th class="rk-mkt"><i>···</i>Mercado</th><th><i>···</i>Custo por unidade</th><th><i>···</i>Total de Custo</th><th><i>···</i>Margem Unitária</th><th><i>···</i>Margem de contribuição</th><th><i>···</i>Margem</th><th><i>···</i>Faturamento</th><th><i>···</i>Ticket médio</th><th><i>···</i>Un. vendidas</th><th><i>···</i>Investimento (ADS)</th><th><i>···</i>Envio</th><th><i>···</i>Taxa Marketplace</th><th><i>···</i>Impostos</th>
+      </tr></thead>
+      <tbody>${rows.map(p=>{ const m=curMargin(p), u=p.units, rev=p.price*u; return `
+        <tr class="click ${S.sp.open&&S.sp.id===p.id?'sel':''}" data-open="${p.id}">
+          <td class="rk-cb"><input type="checkbox" class="cb" data-tsel="${p.id}" aria-label="Selecionar ${esc(p.name)}" ${S.tableSel.has(p.id)?'checked':''}></td>
+          <td class="rk-sticky"><div class="prod"><span class="thumb">${icon.box}</span><div>
+            <div style="display:flex;gap:6px;align-items:center"><span class="curve">${p.curve}</span><span class="tag ${p.cat?'cat':''}">${p.cat?'Catálogo':'Sem catálogo'}</span></div>
+            <p class="nm rk-link">${esc(p.name)}</p><p class="meta" style="margin:0">SKU: ${p.sku}</p></div></div></td>
+          <td>${statusIcons(p)}</td>
+          <td class="num"><s class="t-red" style="font-size:12px">${brl(p.price/0.95)}</s><br><b style="font-weight:500">${brl(p.price)}</b></td>
+          <td class="rk-mkt" style="font-size:12px;white-space:nowrap">${p.mkt?`<b style="font-weight:500;font-size:13px">${p.mkt[0]===p.mkt[1]?'ref. '+brl(p.mkt[0]):brl(p.mkt[0])+' – '+brl(p.mkt[1])}</b><br><span class="t-muted">${p.read}</span>`:'<span class="rk-jp">Sem comparável</span>'}</td>
+          <td><span class="rk-cost">${brl(p.cost)}</span></td>
+          <td class="num">${brl(p.cost*u)}</td>
+          <td class="num" style="color:${mColor(m)}">${brl(p.price*m)}</td>
+          <td><span class="badge b-${mClass(m)}">${pctS(m)}</span></td>
+          <td class="num" style="color:${mColor(m)}">${brl(rev*m)}</td>
+          <td class="num">${brl(rev)}</td>
+          <td class="num">${brl(p.price)}</td>
+          <td class="num">${u}</td>
+          <td class="num">${brl(rev*.05)}</td>
+          <td class="num">${brl(p.frete*u)}</td>
+          <td class="num">${brl(rev*.12)}</td>
+          <td class="num">${brl(rev*.07)}</td>
+        </tr>`; }).join('')}</tbody>
+    </table></div>
+  </section>`;
+}
+function countFilter(c){ return PRODUCTS.filter(p=>passFilter(p,c)).length; }
+function passFilter(p,c){
+  if(c==='Todos') return true;
+  if(c==='Prejuízo') return curMargin(p)<0;
+  if(c==='Atenção') return curMargin(p)>=0 && curMargin(p)<.15;
+  if(c==='Saudáveis') return curMargin(p)>=.15;
+  if(c==='Ótimos') return curMargin(p)>=.25;
+  if(c==='Curva A') return p.curve==='A';
+  if(c==='Com ADS') return p.ads==='Ativo';
+  if(c==='Sem comparável') return !p.mkt;
+  return true;
+}
+function filteredRent(){ return PRODUCTS.filter(p=>passFilter(p,S.filter)); }
+
+/* ---------- painel lateral: Detalhes do anúncio ---------- */
+const isWide = () => S.sp.wide || S.sp.width>900;
+function renderSP(){
+  const sp = $('#sp');
+  document.body.classList.toggle('sp-open', S.sp.open && S.screen==='rent');
+  sp.classList.toggle('wide', S.sp.wide || S.sp.width>900);
+  sp.style.width = S.sp.wide ? 'min(1180px, calc(100vw - 96px))' : S.sp.width + 'px';
+  if(!(S.sp.open && S.screen==='rent')) return;
+  const p = byId(S.sp.id), m = curMargin(p), u=p.units, rev=p.price*u;
+  const tab = S.sp.tab==='semanal' ? 'semanal' : 'detalhes';
+  $('#sp-in').innerHTML = `
+    <div class="dp-h"><h2>Detalhes do anúncio</h2>
+      <div style="display:flex;gap:6px">
+        <button class="dp-x" data-act="sp-wide" aria-label="${isWide()?'Recolher painel':'Expandir painel'}" title="${isWide()?'Recolher':'Expandir'}">${isWide()?icon.shrink:icon.expand}</button>
+        <button class="dp-x" data-act="sp-close" aria-label="Fechar painel"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg></button>
+      </div></div>
+    <div class="dp-b">
+      <div class="dp-prod"><span class="dp-th"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#9A9AA2" stroke-width="1.5" aria-hidden="true"><path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/></svg></span><div><p class="dp-pn">${esc(p.name)}</p><p class="dp-ps">SKU ${p.sku} · Curva ${p.curve} · ${p.cat?'Catálogo':'Sem catálogo'}</p></div></div>
+      <div class="dp-tabs" role="tablist">
+        <button role="tab" aria-selected="${tab==='detalhes'}" class="${tab==='detalhes'?'on':''}" data-tab="detalhes">Detalhes</button>
+        <button role="tab" aria-selected="${tab==='semanal'}" class="${tab==='semanal'?'on':''}" data-tab="semanal">Comparação semanal</button>
+      </div>
+      ${tab==='detalhes'?spDetalhes(p):spSemanal(p)}
+    </div>
+    <div class="dp-f">
+      <button class="dp-btn" data-act="toast" data-msg="Custos restaurados para o padrão do anúncio">Restaurar padrão</button>
+      <button class="dp-btn pri" data-act="toast" data-msg="Alterações aplicadas na tabela">Aplicar</button>
+    </div>`;
+}
+function dpMetrics(items){ return `<div class="dp-ms">${items.map(([l,v,s,c,b])=>`<div class="dp-m" ${b?`style="border-left:3px solid ${b}"`:''}><p class="dp-ml">${l}</p><p class="dp-mv" ${c?`style="color:${c}"`:''}>${v}</p>${s?`<p class="dp-msub">${s}</p>`:''}</div>`).join('')}</div>`; }
+function dpSec(title, desc, rows, extra){ return `<section class="dp-sec"><p class="dp-st">${title}</p>${desc?`<p class="dp-sd">${desc}</p>`:''}${rows.map(([k,v])=>`<div class="dp-r"><span>${k}</span><span>${v}</span></div>`).join('')}${extra||''}</section>`; }
+const yes = '<span class="dp-yes"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>Sim</span>';
+const no = '<span class="dp-no">Não</span>';
+function spDetalhes(p){
+  const m=curMargin(p), u=p.units, rev=p.price*u, K=rentKPIs(), col=mColor(m);
+  const mk = p.mkt ? `<div class="dp-r"><span>Faixa de preço</span><span>${p.mkt[0]===p.mkt[1]?'ref. '+brl(p.mkt[0]):brl(p.mkt[0])+' – '+brl(p.mkt[1])}</span></div><div class="dp-r"><span>Leitura</span><span>${p.read}</span></div>${marketBarDp(p)}${p.pulse?`<p class="dp-links"><a href="${p.pulse}" target="_blank" rel="noopener">Ver no JoomPulse</a><a href="${p.meli}" target="_blank" rel="noopener">Ver no Mercado Livre</a></p>`:''}` : `<p class="dp-sd" style="margin:8px 0 0">Nenhum anúncio comparável encontrado na última consulta.</p>`;
+  return `
+    ${dpMetrics([['Faturamento',brl(rev)],['Margem',brl(rev*m),null,col,col],['Ticket médio',brl(p.price)],['Un. vendidas',u,'no período']])}
+    <section class="dp-sec"><p class="dp-st">Análises de mercado</p><p class="dp-sd">Consulta do JoomPulse de 27/11/2026. Ficam guardadas por 90 dias.</p>${mk}</section>
+    ${dpSec('Preços e custos','Ajustar o custo aqui recalcula a margem na tabela.',[
+      ['Preço', brl(p.price)],
+      ['Custo por unidade', `<span class="dp-in">${brl(p.cost)}</span>`],
+      ['Total de custo', brl(p.cost*u)],
+      ['Taxa marketplace', brl(rev*.12)],
+      ['Impostos', brl(rev*.07)],
+      ['Investimento (Ads)', brl(rev*.05)],
+      ['Envio', brl(p.frete*u)]
+    ])}
+    ${dpSec('Margens e lucro','',[
+      ['Margem unitária', `<b style="color:${col};font-weight:500">${brl(p.price*m)}</b>`],
+      ['Margem de contribuição', `<b style="color:${col};font-weight:500">${pctS(m)}</b>`],
+      ['Margem', `<b style="color:${col};font-weight:500">${brl(rev*m)}</b>`],
+      ['Share de lucro', `${nf(rev*m/K.contrib*100,1)}%`]
+    ], `<button class="dp-out" data-reprice="${p.id}">${icon.calc} Reprecificar</button>`)}
+    ${dpSec('Sobre o anúncio','',[
+      ['Publicidade', p.ads==='Ativo'?yes:`<span class="dp-no">${p.ads}</span>`],
+      ['Promoção', `<span style="text-align:right"><s class="t-muted" style="font-size:12px">${brl(p.price/0.95)}</s> ${brl(p.price)}<br><small class="t-green" style="font-size:11px">−${brl(p.price/0.95-p.price)} (−5%)</small></span>`],
+      ['Catálogo', p.cat?yes:no],
+      ['Curva ABC', `Curva ${p.curve}`]
+    ])}`;
+}
+function marketBar(p, newP){
+  if(!p.mkt) return `<p class="sec-t">Mercado</p><p class="note" style="margin-top:0">Sem anúncio comparável no JoomPulse. Vincule um concorrente para ver a faixa de preço.</p>`;
+  const vals=[p.mkt[0],p.mkt[1],p.price].concat(newP?[newP]:[]);
+  const lo=Math.min(...vals)*.92, hi=Math.max(...vals)*1.05, pos=v=>((v-lo)/(hi-lo)*100).toFixed(1)+'%';
+  return `<p class="sec-t">Onde fica no mercado</p>
+    <div class="mbar"><div class="track"></div><div class="band" style="left:${pos(p.mkt[0])};width:${((p.mkt[1]-p.mkt[0])/(hi-lo)*100).toFixed(1)}%"></div>
+    <div class="mk" style="left:${pos(p.price)};background:#1B1B1F" title="Preço atual"></div>${newP?`<div class="mk" style="left:${pos(newP)};background:var(--primary)" title="Preço sugerido"></div>`:''}</div>
+    <div class="mleg"><span>Mín. ${brl(p.mkt[0])}</span><span><span style="color:#1B1B1F">● atual</span>${newP?' &nbsp;<span class="t-pri">● sugerido</span>':''} &nbsp;<span style="color:#7B93E4">▬ faixa do mercado</span></span><span>Máx. ${brl(p.mkt[1])}</span></div>`;
+}
+function marketBarDp(p){
+  const vals=[p.mkt[0],p.mkt[1],p.price]; const lo=Math.min(...vals)*.92, hi=Math.max(...vals)*1.05, pos=v=>((v-lo)/(hi-lo)*100).toFixed(1)+'%';
+  return `<div class="mbar" style="margin-top:6px"><div class="track"></div><div class="band" style="left:${pos(p.mkt[0])};width:${Math.max(1,(p.mkt[1]-p.mkt[0])/(hi-lo)*100).toFixed(1)}%"></div><div class="mk" style="left:${pos(p.price)};background:#1B1B1F" title="Seu preço"></div></div>
+    <div class="mleg"><span>${brl(p.mkt[0])}</span><span>● seu preço · <span style="color:#7B93E4">▬ mercado</span></span><span>${brl(p.mkt[1])}</span></div>`;
+}
+function spSemanal(p){
+  const W = weekly(p).slice(1); // últimas 5 semanas
+  const first=W[0], last=W[W.length-1];
+  const rows = W.map(w=>{ const rev=w.price*w.units; return {...w, rev, cost:p.cost*w.units, com:rev*.12, tax:rev*.07, ads:rev*w.adsPct/100, frete:p.frete*w.units}; });
+  const sum = k => rows.reduce((s,r)=>s+r[k],0);
+  const totRev=sum('rev'), totProfit=sum('profit'), totUn=sum('units');
+  const dpp = (a,b,goodUp,pp) => { const d=b-a; if(Math.abs(d)<1e-9) return '<span class="rp-d n">=</span>'; const g=(d>0)===goodUp; return `<span class="rp-d ${g?'g':'b'}">${d>0?'▲':'▼'} ${pp?nf(Math.abs(d)*100,1)+' pp':(a?nf(Math.abs(d/a)*100,1)+'%':'')}</span>`; };
+  const line = (label, key, fmt, goodUp, pp, strong) => `<tr${strong?' class="st"':''}><th>${label}</th>${rows.map((r,i)=>`<td><span class="rp-v"${key==='m'||key==='profit'?` style="color:${key==='m'?mColor(r.m):(r.profit<0?'#D92D32':'#06845B')}"`:''}>${fmt(r[key])}</span>${i?dpp(rows[i-1][key],r[key],goodUp,pp):'<span class="rp-d n">base</span>'}</td>`).join('')}</tr>`;
+  const maxA=Math.max(16,...rows.map(r=>Math.abs(r.m*100)));
+  const bars = rows.map(r=>{ const v=r.m*100, h=Math.abs(v)/maxA*48, c=mColor(r.m); return `<div class="rp-col"><span class="rp-bv" style="color:${c}">${sg(v,1)}%</span><div class="rp-bt"><i class="z"></i><i class="b" style="background:${c};${v<0?`top:50%;height:${h}%`:`bottom:50%;height:${h}%`}"></i></div><span class="rp-bl">${r.l.replace('Semana ','S')}<small>${r.d.split(' – ')[0]}</small></span></div>`; }).join('');
+  const best = rows.reduce((a,b)=>b.profit>a.profit?b:a), worst = rows.reduce((a,b)=>b.profit<a.profit?b:a);
+  let jump=null; rows.forEach((r,i)=>{ if(i){ const d=r.m-rows[i-1].m; if(!jump||Math.abs(d)>Math.abs(jump.d)) jump={d,w:r,prev:rows[i-1]}; } });
+  const du=first.units?(last.units-first.units)/first.units:0;
+  return `
+    <section class="dp-sec rp-head">
+      <div><p class="dp-st">Relatório semanal</p><p class="rp-t">Últimas 5 semanas</p><p class="dp-sd">${first.d.split(' – ')[0]} a ${last.d.split(' – ')[1]} · dados simulados a partir do plano de recuperação</p></div>
+      <button class="dp-out sm" data-act="rep-export" data-id="${p.id}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Exportar</button>
+    </section>
+    ${dpMetrics([
+      ['Margem de contribuição', pctS(last.m), `${pctS(first.m)} → ${dpp(first.m,last.m,true,true)}`, mColor(last.m), mColor(last.m)],
+      ['Faturamento no período', brl(totRev), `${nf(totUn,1)} unidades`],
+      ['Margem no período', brl(totProfit), `${brl(first.profit)}/sem. → ${brl(last.profit)}/sem.`, totProfit<0?'#D92D32':'#06845B'],
+      ['Preço médio', brl(last.price), `${brl(first.price)} → ${dpp(first.price,last.price,true,false)}`]
+    ])}
+    <section class="dp-sec"><p class="dp-st">Margem por semana</p>
+      <div class="rp-chart">${bars}</div>
+      <div class="dp-wleg"><span><i style="background:#D92D32"></i>Prejuízo</span><span><i style="background:#F08C00"></i>Abaixo de 15%</span><span><i style="background:#06845B"></i>Na meta</span></div>
+    </section>
+    <section class="dp-sec rp-tsec"><p class="dp-st">Comparativo semana a semana</p><p class="dp-sd">Cada célula mostra o valor da semana e a variação contra a semana anterior.</p>
+      <div class="rp-tw"><table class="rp-t">
+        <thead><tr><th>Indicador</th>${rows.map(r=>`<th>${r.l.replace('Semana ','Sem. ')}<small>${r.d}</small></th>`).join('')}</tr></thead>
+        <tbody>
+          <tr class="grp"><th colspan="6">Vendas</th></tr>
+          ${line('Preço','price',brl,true,false)}
+          ${line('Unidades','units',v=>nf(v,1),true,false)}
+          ${line('Faturamento','rev',brl,true,false,true)}
+          <tr class="grp"><th colspan="6">Custos</th></tr>
+          ${line('Custo do produto','cost',brl,false,false)}
+          ${line('Comissão ML','com',brl,false,false)}
+          ${line('Impostos','tax',brl,false,false)}
+          ${line('Ads','ads',brl,false,false)}
+          ${line('Envio','frete',brl,false,false)}
+          <tr class="grp"><th colspan="6">Resultado</th></tr>
+          ${line('Margem (R$)','profit',brl,true,false,true)}
+          ${line('Margem de contribuição','m',v=>pctS(v),true,true,true)}
+          <tr><th>Ação da semana</th>${rows.map(r=>`<td><span class="rp-act">${r.action}</span></td>`).join('')}</tr>
+        </tbody>
+      </table></div>
+    </section>
+    <section class="dp-sec"><p class="dp-st">Destaques do período</p>
+      <div class="dp-r"><span>Melhor semana</span><span>${best.l} · <b style="color:${best.profit<0?'#D92D32':'#06845B'};font-weight:500">${brl(best.profit)}</b></span></div>
+      <div class="dp-r"><span>Pior semana</span><span>${worst.l} · <b style="color:#D92D32;font-weight:500">${brl(worst.profit)}</b></span></div>
+      ${jump?`<div class="dp-r"><span>Maior mudança de margem</span><span>${jump.prev.l.replace('Semana ','S')} → ${jump.w.l.replace('Semana ','S')} · ${dpp(jump.prev.m,jump.w.m,true,true)}</span></div>`:''}
+      <div class="dp-r"><span>Unidades no período</span><span>${pctS(du)} da ${first.l} para a ${last.l}</span></div>
+      <p class="dp-read ${last.m<0?'o':last.m<.15?'n':'g'}">${last.m<0?`A margem melhorou ${nf((last.m-first.m)*100,1)} pp nas 5 semanas, mas o anúncio ainda vende com prejuízo.`:last.m<.15?'A margem ficou positiva, ainda abaixo da mínima de 15%.':'A margem atingiu a mínima de 15%.'}</p>
+    </section>`;
+}
+function exportReport(id){
+  const p=byId(id), W=weekly(p).slice(1);
+  const head=['Semana','Periodo','Preco','Unidades','Faturamento','Custo produto','Comissao','Impostos','Ads','Envio','Margem R$','Margem %','Acao'];
+  const lines=[head.join(';')].concat(W.map(w=>{ const rev=w.price*w.units; return [w.l,w.d,nf(w.price),nf(w.units,1),nf(rev),nf(p.cost*w.units),nf(rev*.12),nf(rev*.07),nf(rev*w.adsPct/100),nf(p.frete*w.units),nf(w.profit),nf(w.m*100,1),w.action].join(';'); }));
+  const data='﻿'+lines.join('\n'), name='relatorio_semanal_'+p.sku.toLowerCase()+'.csv';
+  (async()=>{ try{ const dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null;
+    if(dl){ await dl.save({filename:name, data}); toast('Relatório exportado: '+name); return; }
+    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'})); a.download=name; document.body.appendChild(a); a.click(); a.remove(); toast('Relatório exportado: '+name);
+  }catch(e){ toast('Download cancelado ou indisponível neste navegador'); } })();
+}
+
+/* ---------- calculadora ---------- */
+function initCalc(id){
+  const p = byId(id);
+  S.calc = {id, orig:{cost:p.cost, frete:p.frete, com:RATES.com, tax:RATES.tax, ads:RATES.ads, m:15}, v:{cost:p.cost, frete:p.frete, com:RATES.com, tax:RATES.tax, ads:RATES.ads, m:15}};
+}
+function openCalc(id, from){ initCalc(id); goCalc('one', from||'rent'); }
+function viewCalc(){
+  const fromRent = S.calcFrom==='rent';
+  return `
+  <div class="crumb"><button data-go="${fromRent?'rent':'tools'}">${fromRent?'Rentabilidade':'Ferramentas'}</button><span>›</span><b style="color:var(--text);font-weight:500">Calculadora de Precificação</b></div>
+  <div class="pagehead">
+    <div class="ph-l"><span class="ph-ico">${icon.calc.replace('16','22').replace('16','22')}</span><div><h1>Calculadora de Precificação</h1><p>Preço certo por anúncio, com custos, margem e mercado</p></div></div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <div class="seg" role="tablist" aria-label="Modo da calculadora">
+        <button role="tab" aria-selected="${S.calcTab==='one'}" class="${S.calcTab==='one'?'on':''}" data-ctab="one">Um produto</button>
+        <button role="tab" aria-selected="${S.calcTab==='multi'}" class="${S.calcTab==='multi'?'on':''}" data-ctab="multi">Vários produtos</button>
+      </div>
+      <span class="badge b-green">${icon.check} Grátis</span>
+    </div>
+  </div>
+  ${S.calcTab==='multi'?loteActionsBar():''}
+  ${S.calcTab==='one'?calcOne():loteBody()}`;
+}
+function calcOne(){
+  const p = byId(S.calc.id), v = S.calc.v;
+  const fld = (k,label,unit,pre,step) => `<div class="field"><label for="f-${k}">${label}</label>
+    <div class="inp" id="w-${k}">${pre?`<span>${unit}</span>`:''}<input id="f-${k}" data-calc="${k}" type="number" inputmode="decimal" step="${step}" value="${v[k]}">${pre?'':`<span>${unit}</span>`}</div></div>`;
+  return `
+  <div class="calc">
+    <section class="card">
+      <div class="field"><label for="f-prod">Anúncio</label>
+        <div class="inp"><select id="f-prod" style="border:0;outline:0;width:100%;padding:10px 12px;background:transparent;font-weight:500">${PRODUCTS.map(x=>`<option value="${x.id}" ${x.id===p.id?'selected':''}>${esc(x.name)} · ${x.sku}</option>`).join('')}</select></div></div>
+      <div class="prefill">${icon.check} Preenchido com os dados do anúncio. Altere o que quiser rever.</div>
+      <div class="fgrid">
+        <div class="field"><label>Preço atual</label><div class="inp ro"><span>R$</span><input value="${nf(p.price)}" readonly aria-readonly="true"></div></div>
+        ${fld('cost','Custo do produto','R$',true,'0.01')}
+        ${fld('com','Comissão Mercado Livre','%',false,'0.5')}
+        ${fld('tax','Imposto','%',false,'0.5')}
+        ${fld('frete','Frete por unidade','R$',true,'0.01')}
+        ${fld('ads','Ads (TACOS)','%',false,'0.5')}
+      </div>
+      <div class="field" style="margin-top:18px">
+        <label for="f-m" style="display:flex;justify-content:space-between"><span>Margem desejada</span><b id="m-lab" class="t-pri">${v.m}%</b></label>
+        <input id="f-m" class="range" type="range" min="-5" max="35" step="1" value="${v.m}" data-calc="m">
+        <div class="mleg"><span>−5%</span><span>Margem mínima Mamba: 15%</span><span>35%</span></div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+        <button class="chip" data-mset="0">Equilíbrio (0%)</button><button class="chip" data-mset="15">15%</button><button class="chip" data-mset="20">20%</button><button class="chip" data-mset="25">25%</button>
+        <button class="chip" data-act="calc-reset" style="margin-left:auto">Voltar aos dados do anúncio</button>
+      </div>
+    </section>
+    <section class="card result" aria-live="polite">
+      <p class="t-muted" style="margin:0;font-size:13px">Preço sugerido</p>
+      <div style="display:flex;align-items:baseline;gap:12px;flex-wrap:wrap"><p class="big" id="r-price">—</p><span class="badge b-blue" id="r-delta"></span></div>
+      <div class="grid2" style="margin-top:14px">
+        <div class="mini" style="background:#fff"><p class="l">Margem com o preço atual</p><p class="v" id="r-now">—</p></div>
+        <div class="mini" style="background:#fff"><p class="l">Lucro por unidade</p><p class="v" id="r-profit">—</p></div>
+      </div>
+      <div id="r-mkt"></div>
+      <p class="sec-t" style="margin-top:18px">Rota de aumento · até 3% por semana</p>
+      <p class="note" id="r-route" style="margin-top:0"></p>
+      <div class="route" id="r-steps"></div>
+      <div id="r-warn"></div>
+      <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap">
+        <button class="btn" data-act="toast" data-msg="Simulação salva no anúncio">Salvar simulação</button>
+        <button class="btn pri" style="flex:1" data-act="toast" data-msg="Tarefa criada: subir o preço em 3% nesta semana">Criar tarefa de reprecificação</button>
+      </div>
+    </section>
+  </div>`;
+}
+function updateCalc(){
+  const p = byId(S.calc.id), v = S.calc.v, o = S.calc.orig;
+  ['cost','frete','com','tax','ads'].forEach(k=>{ const w=$('#w-'+k); if(w) w.classList.toggle('changed', +v[k]!==+o[k]); });
+  const rates = +v.com + +v.tax + +v.ads;
+  const np = priceFor(+v.cost, +v.frete, rates, +v.m);
+  const nowM = marginOf(p.price, +v.cost, +v.frete, rates);
+  $('#m-lab').textContent = v.m + '%';
+  const nowEl = $('#r-now'); nowEl.textContent = pctS(nowM); nowEl.style.color = mColor(nowM);
+  if(np===null){
+    $('#r-price').textContent='Inviável'; $('#r-delta').textContent=''; $('#r-profit').textContent='—'; $('#r-mkt').innerHTML=''; $('#r-route').textContent=''; $('#r-steps').innerHTML='';
+    $('#r-warn').innerHTML = `<div class="warn">Comissão, imposto, Ads e margem somam 100% ou mais do preço. Reduza algum desses percentuais.</div>`; return;
+  }
+  $('#r-price').textContent = brl(np);
+  $('#r-delta').textContent = pctS(np/p.price-1) + ' vs. hoje';
+  $('#r-profit').innerHTML = `<span class="t-red">${brl(p.price*nowM)}</span> → <span style="color:${mColor(+v.m/100)}">${brl(np*v.m/100)}</span>`;
+  $('#r-mkt').innerHTML = marketBar(p, np) + (p.mkt ? `<p class="note">${np>p.mkt[1]?'<b class="t-orange">O preço sugerido passa do maior preço do mercado.</b> Revise o custo com o fornecedor antes de subir.':np<p.mkt[0]?'O preço sugerido ainda fica abaixo do mercado: há espaço para subir.':'O preço sugerido fica dentro da faixa praticada no Mercado Livre.'}</p>`:'');
+  const weeks = np>p.price ? Math.ceil(Math.log(np/p.price)/Math.log(1.03)) : 0;
+  $('#r-route').textContent = weeks ? `São ${weeks} ${weeks>1?'semanas':'semana'} subindo até 3% por semana. Confira a Comparação semanal antes de cada passo.` : 'O preço atual já atende a margem escolhida.';
+  let steps='', pr=p.price; for(let i=1;i<=Math.min(weeks,8);i++){ pr=Math.min(pr*1.03,np); steps+=`<span><b>Semana ${i}</b>${brl(pr)}</span>`; }
+  if(weeks>8) steps+=`<span><b>+${weeks-8} semanas</b>até ${brl(np)}</span>`;
+  $('#r-steps').innerHTML = steps;
+  $('#r-warn').innerHTML = weeks>12 ? `<div class="warn">Mais de 12 semanas só com preço. Combine a subida com redução de custo ou saída do Ads para chegar antes.</div>` : '';
+}
+
+/* ---------- reprecificação em lote (visual da Calculadora de Precificação do Nexus) ---------- */
+function loteItem(id){ const L=S.lote; if(!L.items[id]){ const p=byId(id); L.items[id]={m:L.globalM, cost:p.cost}; } return L.items[id]; }
+function loteRates(){
+  const L=S.lote, com = L.type==='premium'?17:12;
+  const pct = com + (+L.imp||0) + (+L.tacos||0) + (+L.afil||0) + (L.outU==='%'?(+L.out||0):0);
+  return {com, pct, fixed: L.outU==='R$'?(+L.out||0):0};
+}
+function loteCalc(p){
+  const L=S.lote, it=loteItem(p.id), R=loteRates();
+  const m = L.mode==='all' ? +L.globalM : +it.m;
+  const frete = p.frete + R.fixed;
+  let np = priceFor(+it.cost, frete, R.pct, m), capped=false;
+  if(np!==null && L.cap && p.mkt && np>p.mkt[1]){ np=Math.max(p.mkt[1],p.price); capped=true; }
+  const newM = np? marginOf(np, +it.cost, frete, R.pct) : null;
+  return {np, capped, newM, m};
+}
+const FG = {
+  margem:{t:'Margem',o:['Prejuízo','Atenção','Saudáveis','Ótimos'],test:(p,v)=>passFilter(p,v)},
+  curva:{t:'Curva ABC',o:['A','B','C'],test:(p,v)=>p.curve===v},
+  ads:{t:'Ads',o:['Ativo','Pausado','Sem campanha'],test:(p,v)=>p.ads===v},
+  mercado:{t:'Mercado (JoomPulse)',o:['Com comparável','Sem comparável'],test:(p,v)=>v==='Com comparável'?!!p.mkt:!p.mkt}
+};
+function passLote(p, skip){
+  return Object.keys(FG).every(g => g===skip || !S.lote.f[g].size || [...S.lote.f[g]].some(v=>FG[g].test(p,v)));
+}
+function loteVisible(){
+  const L=S.lote, q=L.q.trim().toLowerCase();
+  return PRODUCTS.filter(p => passLote(p) && (!q || p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q)));
+}
+const NXI = {
+  info:'<span class="nx-i" aria-hidden="true">i</span>',
+  box:'<svg width="20" height="20" viewBox="0 0 24 24" fill="#3E63DD" aria-hidden="true"><path d="M12 2l9 4.5-9 4.5-9-4.5z" opacity=".9"/><path d="M3 9l9 4.5L21 9v8l-9 4.5L3 17z" opacity=".55"/></svg>',
+  rules:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3E63DD" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 19L19 5"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/></svg>',
+  store:'<svg width="20" height="20" viewBox="0 0 24 24" fill="#3E63DD" aria-hidden="true"><path d="M3 5h18v4H3z"/><path d="M4 10h16v9H4z" opacity=".55"/></svg>',
+  list:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3E63DD" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
+  receipt:'<svg width="40" height="40" viewBox="0 0 24 24" fill="#3A3A42" aria-hidden="true"><path d="M5 2l1.5 1L8 2l1.5 1L11 2l1.5 1L14 2l1.5 1L17 2l1.5 1L20 2v20l-1.5-1-1.5 1-1.5-1-1.5 1-1.5-1-1.5 1-1.5-1-1.5 1-1.5-1L5 22z"/><path d="M8 8h8M8 12h8M8 16h8" stroke="#fff" stroke-width="1.6"/></svg>'
+};
+function loteActionsBar(){
+  return `<div class="nx-bar"><span class="nx-help" title="Ajuda" aria-hidden="true">?</span>
+    <button class="nx-b out" data-act="toast" data-msg="Meus cálculos: nenhum cálculo em lote salvo ainda">${icon.week.replace(/16/g,'15')} Meus cálculos</button>
+    <button class="nx-b ghost" data-act="toast" data-msg="${S.lote.sel.size} SKUs adicionados à lista">${NXI.list.replace(/20/g,'15').replace('#3E63DD','currentColor')} Adicionar à Lista</button>
+    <button class="nx-b pri" ${S.lote.sel.size?'':'disabled'} data-act="toast" data-msg="Cálculo em lote salvo em Meus cálculos"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3h11l3 3v15H5z"/><rect x="8" y="13" width="8" height="6" fill="#fff" opacity=".5"/></svg> Salvar Cálculo</button></div>`;
+}
+function loteBody(){
+  const L=S.lote;
+  const st=(n,t)=>`<button class="nx-st ${L.step===n?'on':''} ${L.step>n?'done':''}" data-lstep="${n}" ${n>1&&!L.sel.size?'disabled':''}><span class="nx-n">${L.step>n?icon.check:n}</span>${t}</button>`;
+  return `
+  <div class="nx-steps" role="tablist" aria-label="Etapas">${st(1,'Selecione os SKUs')}<i></i>${st(2,'Margem e custos')}<i></i>${st(3,'Revise e exporte')}</div>
+  <div class="nx-grid">
+    <div class="nx-left">${L.step===1?loteStep1():L.step===2?loteStep2():loteStep3()}</div>
+    <aside class="nx-right" id="lote-right">${loteRight()}</aside>
+  </div>`;
+}
+function loteStep1(){
+  const L=S.lote, rows=loteVisible(), allOn = rows.length && rows.every(p=>L.sel.has(p.id));
+  return `<section class="nx-card">
+    <h2 class="nx-title">${NXI.box} Produtos</h2>
+    <p class="nx-sec first">Seleção</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <label class="nx-in nx-search">${icon.search}<span class="sr">Buscar SKU ou produto</span><input id="lote-q" placeholder="Buscar por nome ou SKU" value="${esc(L.q)}" autocomplete="off"></label>
+      <div class="fbtn"><button class="nx-b out" data-act="fopen" aria-expanded="${L.fOpen}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>Filtros ${nActive()?`<span class="fcount">${nActive()}</span>`:''}</button>${L.fOpen?filterPop():''}</div>
+      <button class="nx-b ghost" data-act="import">${icon.upload.replace(/28/g,'15')} Importar planilha</button>
+    </div>
+    ${nActive()?`<div class="achips" style="padding:12px 0 0">${Object.keys(FG).flatMap(g=>[...L.f[g]].map(v=>`<span class="achip">${FG[g].t}: ${v}<button data-fdel="${g}|${v}" aria-label="Remover filtro ${v}">${icon.close.replace(/16/g,'12')}</button></span>`)).join('')}<button class="nx-b ghost sm" data-act="fclear">Limpar filtros</button></div>`:''}
+    <p class="nx-sec">Anúncios <span class="nx-cnt">${rows.length} de ${PRODUCTS.length}</span></p>
+    <div class="nx-tbl"><table>
+      <thead><tr><th style="width:40px"><input type="checkbox" class="cb" data-act="lsel-all" aria-label="Selecionar todos os visíveis" ${allOn?'checked':''}></th><th>Produto</th><th class="num">Preço</th><th class="num">Custo</th><th>Margem atual</th><th class="num">Vendas</th></tr></thead>
+      <tbody id="lote-body">${loteRows1(rows)}</tbody>
+    </table></div>
+  </section>`;
+}
+function nActive(){ return Object.values(S.lote.f).reduce((s,x)=>s+x.size,0); }
+function filterPop(){
+  const L=S.lote;
+  return `<div class="fpop" role="dialog" aria-label="Filtros">
+    <div class="fgrp">${Object.entries(FG).map(([g,G])=>`<div><h4>${G.t}</h4>${G.o.map(v=>{ const c=PRODUCTS.filter(p=>passLote(p,g)&&G.test(p,v)).length; return `<label><input type="checkbox" class="cb" data-lf="${g}|${v}" ${L.f[g].has(v)?'checked':''}>${v}<small>${c}</small></label>`; }).join('')}</div>`).join('')}</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid #EFEFF3">
+      <span class="t-muted" style="font-size:12px">${loteVisible().length} de ${PRODUCTS.length} SKUs</span>
+      <div style="display:flex;gap:8px"><button class="nx-b out sm" data-act="fclear">Limpar</button><button class="nx-b pri sm" data-act="fopen">Ver resultados</button></div>
+    </div></div>`;
+}
+function loteRows1(rows){
+  const L=S.lote;
+  if(!rows.length) return `<tr><td colspan="6" class="empty">Nenhum SKU encontrado com essa busca e esses filtros.</td></tr>`;
+  return rows.map(p=>{ const m=curMargin(p); return `<tr class="click ${L.sel.has(p.id)?'sel':''}" data-lrow="${p.id}">
+    <td><input type="checkbox" class="cb" data-lsel="${p.id}" aria-label="Selecionar ${esc(p.name)}" ${L.sel.has(p.id)?'checked':''}></td>
+    <td><p class="nx-pn">${esc(p.name)}</p><p class="nx-ps">SKU: ${p.sku} · Curva ${p.curve}</p></td>
+    <td class="num">${brl(p.price)}</td><td class="num">${brl(p.cost)}</td><td><span class="badge b-${mClass(m)}">${pctS(m)}</span></td><td class="num">${p.units} un.</td></tr>`; }).join('');
+}
+function loteStep2(){
+  const L=S.lote, rows=PRODUCTS.filter(p=>L.sel.has(p.id)), R=loteRates();
+  const seg=(attr,val,cur,label,ic)=>`<button class="${cur===val?'on':''}" data-${attr}="${val}" aria-pressed="${cur===val}">${ic||''}${label}</button>`;
+  const fld=(id,label,val,suf,tip)=>`<div><label class="nx-lab" for="${id}">${label} <span title="${tip}">${NXI.info}</span></label><div class="nx-in"><input id="${id}" type="number" step="0.5" inputmode="decimal" value="${val}" placeholder="0"><span class="nx-suf">${suf}</span></div></div>`;
+  const mk=(id,name,logo)=>`<button class="nx-mkp ${L.mkp===id?'on':''}" data-mkp="${id}" aria-pressed="${L.mkp===id}">${logo}<span>${name}</span></button>`;
+  return `<section class="nx-card">
+    <h2 class="nx-title">${NXI.rules} Regras de Cálculo</h2>
+    <p class="nx-sec first">Modo de cálculo</p>
+    <div class="nx-seg">${seg('lmode','all',L.mode,'Margem para todos','<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1"/><rect x="3" y="10" width="18" height="4" rx="1"/><rect x="3" y="16" width="18" height="4" rx="1"/></svg>')}${seg('lmode','item',L.mode,'Margem por item','<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 12l9-9 9 9-9 9z"/></svg>')}</div>
+    <p class="nx-help-t">${L.mode==='all'?'Uma margem para todos os SKUs selecionados — a calculadora mostra o preço de venda ideal de cada um.':'Defina a margem de cada SKU na tabela abaixo. A margem geral vira o valor inicial de todos.'}</p>
+    <div class="nx-slider">
+      <div class="nx-sh"><h3><span class="nx-pct" aria-hidden="true">%</span> Margem de Lucro Desejada</h3><span><input id="l-mv" class="nx-val" type="number" step="1" value="${L.globalM}" aria-label="Margem desejada em %"> <b>%</b></span></div>
+      <input id="l-m" class="nx-range" type="range" min="0" max="50" step="1" value="${L.globalM}" aria-label="Margem desejada" style="--p:${(L.globalM/50*100).toFixed(1)}%">
+      <div class="nx-ticks"><span>0%</span><span>25%</span><span>50%</span></div>
+    </div>
+    <p class="nx-sec">Custos</p>
+    <div class="nx-g2">
+      ${fld('l-imp','Impostos (%)',L.imp,'%','Percentual de imposto sobre a venda')}
+      ${fld('l-tacos','TACOS (%)',L.tacos,'%','Investimento em Ads sobre o faturamento')}
+      ${fld('l-afil','Afiliados (%)',L.afil,'%','Comissão de afiliados')}
+      <div><div class="nx-lab" style="justify-content:space-between"><label for="l-out" style="display:flex;gap:6px;align-items:center">Outros custos <span title="Custo extra por unidade">${NXI.info}</span></label><span class="nx-mini">${seg('lout','R$',L.outU,'R$')}${seg('lout','%',L.outU,'%')}</span></div><div class="nx-in">${L.outU==='R$'?'<span class="nx-pre">R$</span>':''}<input id="l-out" type="number" step="0.01" value="${L.out}" placeholder="0">${L.outU==='%'?'<span class="nx-suf">%</span>':''}</div></div>
+    </div>
+  </section>
+
+  <section class="nx-card">
+    <h2 class="nx-title">${NXI.store} Marketplace</h2>
+    <div class="nx-mkps">
+      ${mk('ml','Mercado Livre','<span class="nx-logo" style="background:#FFE600;color:#2D3277">ML</span>')}
+      ${mk('shopee','Shopee','<span class="nx-logo" style="background:#EE4D2D;color:#fff">S</span>')}
+      ${mk('outro','Outro Marketplace','<span class="nx-logo" style="background:#5A5A62;color:#fff"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 5h18v4H3zM4 10h16v9H4z"/></svg></span>')}
+    </div>
+    <p class="nx-sec">Tipo de anúncio</p>
+    <div class="nx-seg">${seg('ltype','classico',L.type,'Clássico')}${seg('ltype','premium',L.type,'Premium')}</div>
+    <div class="nx-q"><span class="nx-qn">1</span><div style="flex:1;min-width:0"><p class="nx-qt">Respeitar o preço do mercado?</p><p class="nx-qd">Usa o maior preço encontrado no JoomPulse como teto para o preço sugerido.</p>
+      <button class="nx-row" data-act="cap" aria-pressed="${L.cap}"><span class="nx-ri">${icon.up}</span><span style="flex:1;text-align:left"><b>Não passar do teto do mercado</b><small>Anúncios sem comparável seguem só a margem.</small></span><span class="nx-sw"></span></button></div></div>
+    <div class="nx-g2" style="margin-top:16px">
+      <div><span class="nx-lab">Comissão (%) ${NXI.info}</span><div class="nx-in lock"><input value="${R.com}" readonly aria-label="Comissão"><span class="nx-suf">%</span></div></div>
+      <div><span class="nx-lab">Custo de frete (R$) ${NXI.info}</span><div class="nx-in lock"><input value="Por SKU" readonly aria-label="Custo de frete"><span class="nx-suf">🔒︎</span></div></div>
+    </div>
+    <p class="nx-foot">Comissão pelo tipo de anúncio e frete de cada SKU vindo do Nexus.</p>
+  </section>
+
+  <section class="nx-card">
+    <h2 class="nx-title">${NXI.list} Produtos selecionados <span class="nx-cnt">${rows.length}</span></h2>
+    <div class="nx-tbl"><table>
+      <thead><tr><th>Produto</th><th class="num">Preço atual</th><th class="num">Custo</th><th class="num">Margem</th><th class="num">Preço sugerido</th><th class="num">Variação</th><th>Margem final</th><th>Aviso</th></tr></thead>
+      <tbody>${rows.map(p=>`<tr data-l2="${p.id}">
+        <td><p class="nx-pn">${esc(p.name)}</p><p class="nx-ps">${p.sku}</p></td>
+        <td class="num">${brl(p.price)}</td>
+        <td class="num"><label class="nx-cell"><span>R$</span><input type="number" step="0.01" data-lcost="${p.id}" value="${loteItem(p.id).cost}" aria-label="Custo de ${esc(p.name)}"></label></td>
+        <td class="num"><label class="nx-cell sm ${L.mode==='all'?'off':''}"><input type="number" step="1" data-lm="${p.id}" value="${L.mode==='all'?L.globalM:loteItem(p.id).m}" ${L.mode==='all'?'disabled':''} aria-label="Margem de ${esc(p.name)}"><span>%</span></label></td>
+        <td class="num" style="font-weight:600;color:var(--primary)" data-c="np"></td><td class="num" data-c="dp"></td><td data-c="m" style="white-space:nowrap"></td><td data-c="flag"></td></tr>`).join('')}</tbody>
+    </table></div>
+  </section>`;
+}
+function updateLoteRow(tr){
+  const p = byId(+tr.dataset.l2), r = loteCalc(p), nowM = curMargin(p);
+  tr.querySelector('[data-c=np]').textContent = r.np? brl(r.np) : 'Inviável';
+  tr.querySelector('[data-c=dp]').textContent = r.np? pctS(r.np/p.price-1) : '—';
+  tr.querySelector('[data-c=m]').innerHTML = `<span class="t-red">${pctS(nowM)}</span> → <b style="color:${r.newM===null?'#77777E':mColor(r.newM)}">${r.newM===null?'—':pctS(r.newM)}</b>`;
+  tr.querySelector('[data-c=flag]').innerHTML = flagOf(p,r);
+}
+function flagOf(p,r){
+  if(r.np===null) return '<span class="badge b-red">Margem inviável</span>';
+  if(r.capped) return '<span class="badge b-orange">Teto do mercado: rever custo</span>';
+  if(!p.mkt) return '<span class="badge b-gray">Sem comparável</span>';
+  return '<span class="badge b-green">Dentro do mercado</span>';
+}
+function loteTotals(){
+  const rows=PRODUCTS.filter(p=>S.lote.sel.has(p.id)), R=loteRates();
+  let rev=0, prof=0, d=0, cap=0, nowRev=0, nowProf=0, inv=0;
+  const parts={custo:0, com:0, imp:0, frete:0, margem:0};
+  rows.forEach(p=>{ const r=loteCalc(p); nowRev+=p.price*p.units; nowProf+=p.price*curMargin(p)*p.units;
+    if(!r.np){ inv++; return; }
+    const u=p.units, it=loteItem(p.id);
+    rev+=r.np*u; prof+=r.np*r.newM*u; d+=r.np/p.price-1; if(r.capped) cap++;
+    parts.custo+=it.cost*u; parts.com+=r.np*R.com/100*u; parts.imp+=r.np*(R.pct-R.com)/100*u; parts.frete+=(p.frete+R.fixed)*u; parts.margem+=Math.max(0,r.np*r.newM)*u;
+  });
+  const ok=rows.length-inv;
+  return {n:rows.length, avg: ok? d/ok:0, m: rev? prof/rev:0, nowM: nowRev? nowProf/nowRev:0, cap, inv, rev, prof, nowRev, nowProf, parts};
+}
+function donut(parts){
+  const C=[['Margem','margem','#22D3EE'],['Custo Produto','custo','#A78BFA'],['Comissão','com','#F97316'],['Impostos e TACOS','imp','#60A5FA'],['Frete','frete','#34D399']];
+  const tot=C.reduce((s,[,k])=>s+parts[k],0)||1; let acc=0; const r=52, c=2*Math.PI*r;
+  const arcs=C.map(([,k,col])=>{ const v=parts[k]/tot; const s=`<circle cx="70" cy="70" r="${r}" fill="none" stroke="${col}" stroke-width="22" stroke-dasharray="${(v*c).toFixed(2)} ${c.toFixed(2)}" stroke-dashoffset="${(-acc*c).toFixed(2)}" transform="rotate(-90 70 70)"/>`; acc+=v; return s; }).join('');
+  return `<div class="nx-metric center"><p class="nx-ml">Distribuição da receita</p>
+    <svg width="140" height="140" viewBox="0 0 140 140" role="img" aria-label="Distribuição da receita projetada">${arcs}<text x="70" y="75" text-anchor="middle" font-size="14" font-weight="600" fill="#3A3A42">100%</text></svg>
+    <div class="nx-leg">${C.map(([l,k,col])=>`<span><i style="background:${col}"></i>${l}<b>${Math.round(parts[k]/tot*100)}%</b></span>`).join('')}</div></div>`;
+}
+function loteRight(){
+  const L=S.lote;
+  if(!L.sel.size) return `<div class="nx-metric center empty-r">${NXI.receipt}<p>Selecione os SKUs para ver os resultados</p></div>`;
+  const t=loteTotals(), sel=PRODUCTS.filter(p=>L.sel.has(p.id));
+  if(L.step===1){
+    const fat=sel.reduce((s,p)=>s+p.price*p.units,0), pr=sel.reduce((s,p)=>s+p.price*curMargin(p)*p.units,0);
+    return `<div class="nx-hero"><p class="nx-hl">SKUs selecionados</p><p class="nx-hv">${sel.length}<small> de ${PRODUCTS.length}</small></p></div>
+      <div class="nx-metric"><p class="nx-ml">Faturamento no período (R$) ${NXI.info}</p><p class="nx-mv">${brl(fat)}</p></div>
+      <div class="nx-metric"><p class="nx-ml">Margem de contribuição atual ${NXI.info}</p><p class="nx-mv" style="color:${mColor(fat?pr/fat:0)}">${pctS(fat?pr/fat:0)}</p><p class="nx-ms">${brl(pr)} no período</p></div>
+      <button class="nx-b pri wide" data-lstep="2">Continuar ${icon.arrow}</button>
+      <button class="nx-b ghost wide" data-act="lsel-clear">Limpar seleção</button>`;
+  }
+  const R=loteRates();
+  const actions = L.step===2
+    ? `<div class="nx-2b"><button class="nx-b out" data-lstep="1">Voltar</button><button class="nx-b pri" data-lstep="3">Revisar ${icon.arrow}</button></div>`
+    : `<button class="nx-b pri wide" data-act="export">Exportar planilha</button><div class="nx-2b"><button class="nx-b out" data-lstep="2">Voltar</button><button class="nx-b out" data-act="toast" data-msg="${t.n} tarefas de reprecificação criadas em Tarefas">Criar ${t.n} tarefas</button></div>`;
+  return `<div class="nx-hero"><p class="nx-hl">Margem de contribuição projetada</p><p class="nx-hv" style="color:${mColor(t.m)}">${nf(t.m*100,1)}<small>%</small></p><p class="nx-hs">hoje ${pctS(t.nowM)} · mesmo volume de vendas</p></div>
+    <div class="nx-metric"><p class="nx-ml">Variação média no preço ${NXI.info}</p><p class="nx-mv">${pctS(t.avg)}</p></div>
+    <div class="nx-metric"><p class="nx-ml">Margem de contribuição (R$) ${NXI.info}</p><p class="nx-mv" style="color:${t.prof<0?'#D92D32':'#06845B'}">${brl(t.prof)}</p><p class="nx-ms">no período · hoje ${brl(t.nowProf)}</p></div>
+    <div class="nx-metric"><p class="nx-ml">Travados pelo teto do mercado ${NXI.info}</p><p class="nx-mv" style="color:${t.cap?'#C46A00':'inherit'}">${t.cap} <small style="font-size:14px;font-weight:500;color:var(--muted)">de ${t.n}</small></p></div>
+    ${donut(t.parts)}
+    <details class="nx-det"><summary>Ver detalhamento do cálculo</summary>
+      <div><span>Margem desejada</span><b>${L.mode==='all'?L.globalM+'%':'por item'}</b></div>
+      <div><span>Comissão (${L.type==='premium'?'Premium':'Clássico'})</span><b>${R.com}%</b></div>
+      <div><span>Impostos</span><b>${nf(+L.imp||0,1)}%</b></div><div><span>TACOS</span><b>${nf(+L.tacos||0,1)}%</b></div><div><span>Afiliados</span><b>${nf(+L.afil||0,1)}%</b></div>
+      <div><span>Outros custos</span><b>${L.outU==='R$'?brl(+L.out||0):nf(+L.out||0,1)+'%'}</b></div>
+      <div><span>Frete</span><b>por SKU</b></div><div><span>Teto do mercado</span><b>${L.cap?'ligado':'desligado'}</b></div>
+    </details>
+    ${actions}`;
+}
+function updateLoteTotals(){
+  document.querySelectorAll('tr[data-l2]').forEach(updateLoteRow);
+  const r=$('#lote-right'); if(r){ const open=!!(r.querySelector('details')||{}).open; r.innerHTML=loteRight(); const dd=r.querySelector('details'); if(dd&&open) dd.open=true; }
+}
+function loteStep3(){
+  const L=S.lote, rows=PRODUCTS.filter(p=>L.sel.has(p.id));
+  return `<section class="nx-card">
+    <h2 class="nx-title">${NXI.list} Revisão <span class="nx-cnt">${rows.length} SKUs</span></h2>
+    <p class="nx-sec first">Preços sugeridos</p>
+    <div class="nx-tbl"><table>
+      <thead><tr><th>Produto</th><th class="num">Preço atual</th><th class="num">Preço sugerido</th><th class="num">Variação</th><th>Margem final</th><th>Aviso</th></tr></thead>
+      <tbody>${rows.map(p=>{ const r=loteCalc(p); return `<tr>
+        <td><p class="nx-pn">${esc(p.name)}</p><p class="nx-ps">${p.sku} · margem ${r.m}%</p></td>
+        <td class="num">${brl(p.price)}</td><td class="num" style="font-weight:600;color:var(--primary)">${r.np?brl(r.np):'—'}</td><td class="num">${r.np?pctS(r.np/p.price-1):'—'}</td>
+        <td><b style="color:${r.newM===null?'#77777E':mColor(r.newM)}">${r.newM===null?'—':pctS(r.newM)}</b></td><td>${flagOf(p,r)}</td></tr>`; }).join('')}</tbody>
+    </table></div>
+    <p class="nx-foot">O Nexus não muda preços na sua conta. Exporte a planilha para subir no Mercado Livre ou crie uma tarefa por SKU.</p>
+  </section>`;
+}
+function exportCSV(){
+  const rows=PRODUCTS.filter(p=>S.lote.sel.has(p.id));
+  const lines=[['SKU','Produto','Preco atual','Custo','Margem desejada %','Preco sugerido','Margem final %','Aviso'].join(';')];
+  rows.forEach(p=>{ const r=loteCalc(p); lines.push([p.sku,p.name,nf(p.price),nf(loteItem(p.id).cost),r.m,r.np?nf(r.np):'',r.newM!=null?nf(r.newM*100,1):'',r.capped?'Teto do mercado':''].join(';')); });
+  const data='﻿'+lines.join('\n');
+  (async()=>{
+    try{
+      const dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null;
+      if(dl){ await dl.save({filename:'reprecificacao_beto.csv', data}); toast('Planilha exportada: reprecificacao_beto.csv'); return; }
+      const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'})); a.download='reprecificacao_beto.csv'; document.body.appendChild(a); a.click(); a.remove(); toast('Planilha exportada: reprecificacao_beto.csv');
+    }catch(e){ toast('Download cancelado ou indisponível neste navegador'); }
+  })();
+}
+
+/* ---------- barra em lote, modal, toast ---------- */
+function renderBulk(){
+  const b=$('#bulk');
+  if(S.screen!=='rent' || !S.tableSel.size || S.sp.open){ b.innerHTML=''; return; }
+  b.innerHTML = `<div class="bulkbar"><span><b>${S.tableSel.size}</b> anúncios selecionados</span><button class="btn sm" style="background:transparent;color:#fff;border-color:#55555C" data-act="tsel-clear">Limpar</button><button class="btn pri sm" data-act="bulk-go">${icon.calc} Reprecificar em lote</button></div>`;
+}
+function renderOverlay(){
+  const o=$('#overlay'); let h='';
+  if(S.modal && S.modal.type==='tool'){ const tl=TOOLS.find(x=>x.id===S.modal.id); h += `<div class="modal-back" data-act="modal-close"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt" data-stop="1">
+    <h3 id="mt">Usar ${tl.name}?</h3>
+    <p style="margin:12px 0">${tl.cost===0?'<span class="badge b-green" style="font-size:14px;padding:6px 12px">Grátis</span>':tl.cost?`<span class="badge b-gray" style="font-size:14px;padding:6px 12px">${tl.from?'A partir de ':''}${tl.cost} créditos</span>`:'<span class="badge b-gray">Créditos por uso</span>'}</p>
+    <p class="t-muted" style="margin:0 0 18px;line-height:1.55">${tl.cost===0?'Esta ferramenta é gratuita: nenhum valor será debitado do seu saldo. Confirme para começar.':'O valor será debitado do seu saldo de créditos ao usar.'}</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><button class="btn" data-act="modal-close">Cancelar</button><button class="btn pri" data-act="tool-confirm">Confirmar e usar</button></div></div></div>`; }
+  if(S.modal==='import') h += `<div class="modal-back" data-act="modal-close"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt" data-stop="1">
+    <h3 id="mt">Importar planilha</h3><p class="t-muted" style="margin:4px 0 0;font-size:13px">Use o modelo para reprecificar muitos SKUs de uma vez.</p>
+    <div class="drop">${icon.upload}<p style="margin:8px 0 0;font-weight:500">Arraste o arquivo .xlsx ou .csv</p><p class="t-muted" style="margin:2px 0 0;font-size:12px">Colunas: SKU, custo, preço atual e margem mínima</p></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end"><button class="btn" data-act="modal-close">Cancelar</button><button class="btn" data-act="toast" data-msg="Modelo baixado: modelo_reprecificacao.xlsx">Baixar modelo</button><button class="btn pri" data-act="import-demo">Usar arquivo de exemplo</button></div></div></div>`;
+  if(S.toast) h += `<div class="toast" role="status">${icon.check}<span>${esc(S.toast)}</span></div>`;
+  o.innerHTML = h;
+}
+let toastT; function toast(msg){ S.toast=msg; renderOverlay(); clearTimeout(toastT); toastT=setTimeout(()=>{S.toast=null; renderOverlay();},2600); }
+
+/* ---------- eventos ---------- */
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-act],[data-go],[data-filter],[data-open],[data-tab],[data-reprice],[data-pair],[data-tsel],[data-mset],[data-lstep],[data-lsel],[data-lrow],[data-tcat],[data-tool],[data-ctab],[data-fdel],[data-lf],[data-lmode],[data-ltype],[data-lout],[data-mkp]');
+  if(S.lote.fOpen && !e.target.closest('.fbtn')){ S.lote.fOpen=false; render(); if(!t) return; }
+  if(!t) return;
+  const d = t.dataset;
+  if(t.matches('[data-stop]')) return;
+  if(d.go!==undefined){ e.preventDefault(); S.screen=d.go; S.placeholderName=d.name||''; S.sp.open=false; document.body.classList.remove('nav-open'); window.scrollTo(0,0); render(); return; }
+  if(d.tcat){ S.toolCat=d.tcat; render(); return; }
+  if(d.tool){ S.modal={type:'tool',id:d.tool}; renderOverlay(); return; }
+  if(d.ctab){ S.calcTab=d.ctab; render(); return; }
+  if(d.lf){ return; }
+  if(d.fdel){ const [g,v]=d.fdel.split('|'); S.lote.f[g].delete(v); render(); return; }
+  if(d.filter){ S.filter = ['Prejuízo','Atenção','Saudáveis','Ótimos','Todos','Curva A','Com ADS','Sem comparável'].includes(d.filter)?d.filter:'Todos'; render(); return; }
+  if(d.tsel){ e.stopPropagation(); const id=+d.tsel; S.tableSel.has(id)?S.tableSel.delete(id):S.tableSel.add(id); render(); return; }
+  if(d.open){ S.sp.open=true; S.sp.id=+d.open; render(); return; }
+  if(d.tab){ S.sp.tab=d.tab; renderSP(); return; }
+  if(d.pair!==undefined){ const i=+d.pair; if(i!==5){ S.sp.pairA=i; renderSP(); } return; }
+  if(d.reprice){ S.sp.open=false; openCalc(+d.reprice,'rent'); return; }
+  if(d.mset!==undefined){ S.calc.v.m=+d.mset; $('#f-m').value=d.mset; updateCalc(); return; }
+  if(d.lsel){ e.stopPropagation(); const id=+d.lsel; S.lote.sel.has(id)?S.lote.sel.delete(id):S.lote.sel.add(id); render(); return; }
+  if(d.lrow){ const id=+d.lrow; S.lote.sel.has(id)?S.lote.sel.delete(id):S.lote.sel.add(id); render(); return; }
+  if(d.lmode){ if(d.lmode==='item' && S.lote.mode!=='item') S.lote.sel.forEach(id=>{ loteItem(id).m=S.lote.globalM; }); S.lote.mode=d.lmode; render(); return; }
+  if(d.ltype){ S.lote.type=d.ltype; render(); return; }
+  if(d.lout){ S.lote.outU=d.lout; render(); return; }
+  if(d.mkp){ if(d.mkp==='ml'){ S.lote.mkp='ml'; render(); } else toast('Nesta demonstração, a reprecificação em lote está disponível para o Mercado Livre'); return; }
+  if(d.lstep){ const n=+d.lstep; if(n>1 && !S.lote.sel.size) return; S.lote.step=n; window.scrollTo(0,0); render(); return; }
+  switch(d.act){
+    case 'nav': if(window.innerWidth<=900) document.body.classList.toggle('nav-open'); else document.body.classList.toggle('nav-collapsed'); break;
+    case 'back': if(S.sp.open){ S.sp.open=false; render(); } else if(S.screen==='calc'){ S.screen=S.calcFrom; render(); } break;
+    case 'fopen': S.lote.fOpen=!S.lote.fOpen; render(); break;
+    case 'fclear': Object.values(S.lote.f).forEach(x=>x.clear()); render(); break;
+    case 'go-multi-loss': Object.values(S.lote.f).forEach(x=>x.clear()); S.lote.f.margem.add('Prejuízo'); S.lote.step=1; goCalc('multi','rent'); break;
+    case 'tool-confirm': { const id=S.modal.id; S.modal=null; if(id==='calc'){ goCalc('one','tools'); } else { renderOverlay(); toast('Esta ferramenta não faz parte da demonstração'); } break; }
+    case 'rep-export': exportReport(+d.id); break;
+    case 'sp-close': S.sp.open=false; S.sp.wide=false; render(); break;
+    case 'sp-wide': if(S.sp.wide || S.sp.width>900){ S.sp.wide=false; S.sp.width=460; } else S.sp.wide=true; renderSP(); break;
+    case 'tsel-all': { const rows=filteredRent(); const all=rows.every(p=>S.tableSel.has(p.id)); rows.forEach(p=>all?S.tableSel.delete(p.id):S.tableSel.add(p.id)); render(); break; }
+    case 'tsel-clear': S.tableSel.clear(); render(); break;
+    case 'bulk-go': S.lote.sel=new Set(S.tableSel); S.lote.step=1; Object.values(S.lote.f).forEach(x=>x.clear()); S.tableSel.clear(); goCalc('multi','rent'); break;
+    case 'lsel-all': { const rows=loteVisible(); const all=rows.every(p=>S.lote.sel.has(p.id)); rows.forEach(p=>all?S.lote.sel.delete(p.id):S.lote.sel.add(p.id)); render(); break; }
+    case 'lsel-clear': S.lote.sel.clear(); S.lote.step=1; render(); break;
+    case 'apply-all': { const v=+$('#g-m').value; S.lote.globalM=v; S.lote.sel.forEach(id=>{ loteItem(id).m=v; }); document.querySelectorAll('[data-lm]').forEach(i=>i.value=v); updateLoteTotals(); break; }
+    case 'cap': S.lote.cap=!S.lote.cap; t.setAttribute('aria-pressed',S.lote.cap); updateLoteTotals(); break;
+    case 'noop': break;
+    case 'calc-reset': S.calc.v={...S.calc.orig}; render(); break;
+    case 'import': S.modal='import'; renderOverlay(); break;
+    case 'modal-close': if(e.target===t || t.tagName==='BUTTON'){ S.modal=null; renderOverlay(); } break;
+    case 'import-demo': S.modal=null; PRODUCTS.forEach(p=>S.lote.sel.add(p.id)); S.lote.step=2; S.calcTab='multi'; render(); toast('beto_precos_nov.xlsx: 14 linhas lidas, 0 erros'); break;
+    case 'export': exportCSV(); break;
+    case 'toast': toast(d.msg); break;
+  }
+});
+document.addEventListener('input', e => {
+  const t=e.target;
+  if(t.dataset.calc){ S.calc.v[t.dataset.calc] = t.value===''?0:+t.value; updateCalc(); }
+  else if(t.dataset.lf){ const [g,v]=t.dataset.lf.split('|'); t.checked?S.lote.f[g].add(v):S.lote.f[g].delete(v); render(); }
+  else if(t.id==='f-prod'){ initCalc(+t.value); render(); }
+  else if(t.id==='tool-q'){ S.toolQ=t.value; const pos=t.selectionStart; render(); const n=$('#tool-q'); n.focus(); n.setSelectionRange(pos,pos); }
+  else if(t.id==='lote-q'){ S.lote.q=t.value; const rows=loteVisible(); $('#lote-body').innerHTML=loteRows1(rows); }
+  else if(t.id==='l-m' || t.id==='l-mv'){ const v=Math.max(0,Math.min(t.id==='l-m'?50:90,+t.value||0)); S.lote.globalM=v; const r=$('#l-m'), b=$('#l-mv'); if(t.id==='l-m') b.value=v; else r.value=Math.min(50,v); r.style.setProperty('--p',(Math.min(50,v)/50*100)+'%'); if(S.lote.mode==='all') document.querySelectorAll('[data-lm]').forEach(i=>i.value=v); updateLoteTotals(); }
+  else if(['l-imp','l-tacos','l-afil','l-out'].includes(t.id)){ S.lote[{'l-imp':'imp','l-tacos':'tacos','l-afil':'afil','l-out':'out'}[t.id]] = t.value===''?0:+t.value; updateLoteTotals(); }
+  else if(t.dataset.lm){ loteItem(+t.dataset.lm).m = t.value===''?0:+t.value; updateLoteTotals(); }
+  else if(t.dataset.lcost){ loteItem(+t.dataset.lcost).cost = t.value===''?0:+t.value; updateLoteTotals(); }
+});
+document.addEventListener('keydown', e => {
+  if(e.target.closest('input,textarea,select')) return;
+  if(e.key==='Escape'){ if(S.modal){S.modal=null;renderOverlay();} else if(S.lote.fOpen){S.lote.fOpen=false;render();} else if(S.sp.open){S.sp.open=false;S.sp.wide=false;render();} }
+});
+/* redimensionar o painel arrastando a borda */
+(function(){
+  const grip=$('#grip'), sp=$('#sp'); let drag=false;
+  grip.addEventListener('pointerdown', e=>{ drag=true; sp.classList.add('resizing'); grip.setPointerCapture(e.pointerId); });
+  grip.addEventListener('pointermove', e=>{ if(!drag) return; S.sp.wide=false; S.sp.width=Math.max(420, Math.min(window.innerWidth-80, window.innerWidth-e.clientX)); sp.style.width=S.sp.width+'px'; sp.classList.toggle('wide', S.sp.width>900); });
+  grip.addEventListener('pointerup', ()=>{ if(!drag) return; drag=false; sp.classList.remove('resizing'); renderSP(); });
+})();
+
+render();
+</script>
+</body>
+</html>

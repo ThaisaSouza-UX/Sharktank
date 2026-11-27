@@ -1,0 +1,41 @@
+NEXUS · CALCULADORA MELI (extensão do Chrome) · versão 0.2.0
+
+COMO INSTALAR PARA TESTAR
+1. Descompacte o arquivo nexus-calculadora-meli.zip numa pasta (por exemplo: Documentos/nexus-calculadora-meli).
+2. No Chrome, abra chrome://extensions
+3. Ligue o "Modo do desenvolvedor" (canto superior direito).
+4. Clique em "Carregar sem compactação" e escolha a pasta descompactada.
+5. Fixe a extensão na barra (ícone de quebra-cabeça > alfinete ao lado de "Nexus · Calculadora MELI").
+
+COMO USAR
+- Abra qualquer anúncio do Mercado Livre. Um card do Nexus aparece logo abaixo do preço com:
+  repasse do ML (preço menos comissão, tarifa fixa e frete), Clássico ou Premium,
+  e, se o título bater com um SKU do Nexus, a sua margem a esse preço e o preço para a margem mínima.
+- "Abrir calculadora" abre o painel completo ao lado da página.
+- O ícone da extensão na barra abre a mesma calculadora (lê o anúncio da aba aberta).
+- Modos: "Lucro neste preço" e "Preço para minha margem".
+- Seção "Dados do anúncio" (dentro da calculadora), em minicards:
+    Visitas/dia, Vendas, Concorrentes e Faturamento/dia, mais menor preço do catálogo,
+    posição de preço deste anúncio, avaliações e estoque.
+    Lidos da própria página no seu navegador: vendas (total), concorrentes e quantos estão no Full,
+    menor preço, avaliações e estoque.
+    Visitas/dia, vendas/dia e faturamento/dia precisam da API do Nexus (integração com o JoomPulse),
+    porque a API pública do Mercado Livre hoje bloqueia esses dados.
+- "Salvar no Nexus" guarda a simulação (e envia para a API quando a conta estiver conectada).
+
+CONEXÃO COM O NEXUS
+- Sem configuração, a extensão roda em modo demonstração com os 14 SKUs da conta do Beto.
+- Em Configurações, informe o endereço da API e o token. A extensão usa:
+    GET  {api}/v1/products               -> [{ sku, name, price, cost }]
+    POST {api}/v1/pricing/simulations    -> grava a simulação
+    GET  {api}/v1/market/listing?item=MLB...&product=MLB...
+         -> { visitsDay, salesDay, revenueDay, competitors, competitorsFull }
+  com o cabeçalho Authorization: Bearer {token}. Esses endpoints são a proposta de contrato
+  para o time do Nexus implementar.
+
+OBSERVAÇÕES
+- A comissão vem da API pública do Mercado Livre (listing_prices) quando ela responde;
+  se não, usa os padrões (12% Clássico, 17% Premium). Tarifa fixa e frete médio são estimativas
+  editáveis em Configurações.
+- Código escrito do zero pela Mamba. Nada foi copiado da extensão da Cargoos; ela serviu só como
+  referência de funcionalidade.

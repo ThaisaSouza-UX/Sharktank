@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nexus · Calculadora MELI</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="calc.css">
+</head>
+<body>
+<header class="hd">
+  <div class="brand"><img src="icons/icon48.png" alt=""><div><b>Nexus</b><span>Calculadora MELI</span></div></div>
+  <span class="status" id="status"><i></i><span>Conectando…</span></span>
+</header>
+
+<main>
+  <section class="card" id="page-card">
+    <div class="row-between">
+      <p class="lab">Anúncio desta página</p>
+      <div class="seg" role="group" aria-label="Tipo de anúncio">
+        <button data-type="classico" class="on">Clássico</button>
+        <button data-type="premium">Premium</button>
+      </div>
+    </div>
+    <p class="title" id="pg-title">Abra um anúncio do Mercado Livre para preencher os dados automaticamente.</p>
+    <div class="row-between" id="pg-meta" hidden>
+      <span class="price" id="pg-price"></span>
+      <span class="muted" id="pg-seller"></span>
+    </div>
+  </section>
+
+  <section class="card" id="mkt-card">
+    <div class="row-between"><p class="lab">Dados do anúncio</p><span class="src" id="mkt-src"></span></div>
+    <div class="minis">
+      <div class="mini"><span class="ml"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Visitas/dia</span><b id="m-visits">…</b><small id="m-visits-s"></small></div>
+      <div class="mini"><span class="ml"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 002 1.6h7.7a2 2 0 002-1.5L21 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>Vendas</span><b id="m-sales">…</b><small id="m-sales-s"></small></div>
+      <div class="mini"><span class="ml"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0M16 4.5a3.5 3.5 0 010 7M18 14a6 6 0 013.5 6"/></svg>Concorrentes</span><b id="m-comp">…</b><small id="m-comp-s"></small></div>
+      <div class="mini"><span class="ml"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M4 19h16M7 15l4-4 3 3 5-6"/></svg>Faturamento/dia</span><b id="m-rev">…</b><small id="m-rev-s"></small></div>
+    </div>
+    <div class="mkt-extra" id="mkt-extra"></div>
+    <p class="hint" id="mkt-hint"></p>
+  </section>
+
+  <section class="card">
+    <label class="lab" for="sku">Seu produto no Nexus</label>
+    <div class="inp sel"><select id="sku"><option value="">Sem vínculo: informar custo</option></select></div>
+    <p class="hint" id="sku-hint"></p>
+  </section>
+
+  <div class="seg wide" role="tablist" aria-label="Modo de cálculo">
+    <button role="tab" data-mode="profit" class="on" aria-selected="true">Lucro neste preço</button>
+    <button role="tab" data-mode="price" aria-selected="false">Preço para minha margem</button>
+  </div>
+
+  <section class="card">
+    <div class="grid">
+      <div class="field" id="f-price-wrap"><label for="f-price">Preço de venda</label><div class="inp"><span>R$</span><input id="f-price" type="number" step="0.01" inputmode="decimal"></div></div>
+      <div class="field" id="f-m-wrap" hidden><label for="f-m">Margem desejada</label><div class="inp"><input id="f-m" type="number" step="1"><span>%</span></div></div>
+      <div class="field"><label for="f-cost">Custo do produto</label><div class="inp"><span>R$</span><input id="f-cost" type="number" step="0.01" inputmode="decimal"></div></div>
+      <div class="field"><label for="f-com">Comissão ML</label><div class="inp"><input id="f-com" type="number" step="0.5"><span>%</span></div></div>
+      <div class="field"><label for="f-fixed">Tarifa fixa</label><div class="inp"><span>R$</span><input id="f-fixed" type="number" step="0.01"></div></div>
+      <div class="field"><label for="f-frete">Frete por unidade</label><div class="inp"><span>R$</span><input id="f-frete" type="number" step="0.01"></div></div>
+      <div class="field"><label for="f-imp">Imposto</label><div class="inp"><input id="f-imp" type="number" step="0.5"><span>%</span></div></div>
+      <div class="field"><label for="f-ads">Ads (TACOS)</label><div class="inp"><input id="f-ads" type="number" step="0.5"><span>%</span></div></div>
+    </div>
+    <p class="hint" id="fee-src"></p>
+  </section>
+
+  <section class="card result" aria-live="polite">
+    <p class="lab" id="r-label">Lucro por unidade</p>
+    <div class="row-base"><p class="big" id="r-big">—</p><span class="badge" id="r-badge"></span></div>
+    <div class="bars" id="r-bars"></div>
+    <div class="kpis">
+      <div><p class="lab">Repasse ML</p><b id="k-payout">—</b></div>
+      <div><p class="lab">ROAS mínimo</p><b id="k-roas">—</b></div>
+      <div><p class="lab">Equilíbrio</p><b id="k-be">—</b></div>
+    </div>
+    <div class="compare" id="r-compare"></div>
+  </section>
+
+  <div class="actions">
+    <button class="btn" id="open-nexus">Abrir Nexus</button>
+    <button class="btn pri" id="save">Salvar no Nexus</button>
+  </div>
+
+  <section class="card" id="hist-card" hidden>
+    <p class="lab">Últimas simulações</p>
+    <ul class="hist" id="hist"></ul>
+  </section>
+
+  <footer class="foot"><a href="options.html" target="_blank" id="opts">Configurações</a><span>Nexus · Mamba</span></footer>
+</main>
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="fees.js"></script>
+<script src="nexus.js"></script>
+<script src="calc.js"></script>
+</body>
+</html>
